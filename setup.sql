@@ -874,8 +874,10 @@ begin
       update public.yearend_questions
          set status = 'open', opened_at = now()
        where id = v_id;
+    elsif v_act = 'close' then
+      update public.yearend_questions set status = 'closed' where id = v_id;
     else
-      update public.yearend_questions set status = v_act where id = v_id;
+      update public.yearend_questions set status = 'revealed' where id = v_id;
     end if;
 
     insert into public.yearend_settings(key, value) values ('active', v_id::text)
