@@ -888,11 +888,11 @@ begin
   -- 초기화 -----------------------------------------------------------------
   elsif v_act = 'reset' then
     if lower(coalesce(v_pay->>'all', 'false')) in ('true', 't', '1', 'yes', 'on') then
-      delete from public.yearend_votes;
-      delete from public.yearend_manual;
-      delete from public.yearend_quiz_answers;
-      delete from public.yearend_questions;
-      delete from public.yearend_attendees;
+      delete from public.yearend_votes where true;
+      delete from public.yearend_manual where true;
+      delete from public.yearend_quiz_answers where true;
+      delete from public.yearend_questions where true;
+      delete from public.yearend_attendees where true;
       delete from public.yearend_settings where key = 'active';
       return public.yearend_state(p_pin) || jsonb_build_object('reset', 'all');
     end if;
