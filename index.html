@@ -46,12 +46,12 @@ b,strong{font-weight:800}
 body.tidy .bar{display:none}
 .brand{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13.5px;white-space:nowrap;letter-spacing:-.2px}
 .brand .mk{font-size:16px;filter:drop-shadow(0 0 8px rgba(240,194,94,.55))}
-.modes{margin-left:auto;display:flex;gap:3px;background:rgba(255,255,255,.07);padding:3px;border-radius:999px}
-.mode{
-  border:0;background:transparent;color:#cfe6da;font-weight:800;font-size:12px;
-  padding:7px 9px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.18s;
+.mode-tag{
+  font-size:10.5px;font-weight:900;letter-spacing:.1em;padding:4px 9px;border-radius:999px;
+  border:1px solid rgba(240,194,94,.5);color:var(--gold-2);background:rgba(240,194,94,.12);white-space:nowrap;
 }
-.mode.on{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2c1c04;box-shadow:0 4px 14px rgba(240,194,94,.32)}
+.mode-tag[hidden]{display:none}
+.bar-tools{display:flex;gap:5px;margin-left:auto}
 .tool{
   border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#dff0e7;
   width:32px;height:32px;border-radius:10px;font-size:14px;line-height:1;cursor:pointer;
@@ -112,6 +112,9 @@ body.tidy .bar{display:none}
 .seg button{flex:1;border:0;background:transparent;color:#cfe6da;font-weight:800;font-size:12.5px;padding:9px 8px;border-radius:9px;cursor:pointer}
 .seg button.on{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2c1c04}
 .seg.small button{padding:7px 4px;font-size:12px}
+.seg.ans{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.seg.ans button{padding:9px 0;font-size:12.5px}
+.seg.ans button:disabled{opacity:.26;cursor:default}
 .optline{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .optline .k{width:20px;text-align:center;font-weight:900;color:var(--gold);font-size:12.5px}
 .optline .input{padding:10px 12px;font-size:14px}
@@ -123,6 +126,11 @@ body.tidy .bar{display:none}
 .choice.on{background:linear-gradient(180deg,rgba(255,235,180,.96),rgba(224,178,74,.96));color:#2c1c04;border-color:transparent;box-shadow:0 8px 22px rgba(240,194,94,.25)}
 .choice.on .k{background:rgba(44,28,4,.18);color:#2c1c04}
 .choice:disabled{opacity:.55}
+/* 보기가 5개 이상이면 2열 그리드로 한눈에 */
+.choices.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.choices.grid2 .choice{padding:12px 12px;font-size:14.5px;line-height:1.32;gap:8px;align-items:flex-start;min-height:58px}
+.choices.grid2 .choice .k{width:22px;height:22px;font-size:11.5px;margin-top:1px}
+@media (max-width:359px){ .choices.grid2{grid-template-columns:1fr} }
 .grades{display:flex;flex-wrap:wrap;gap:7px}
 .chip{
   border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#e6f3ec;
@@ -259,6 +267,13 @@ select.input{padding:11px 12px;flex:1}
 .tbtn{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#e8f5ee;font-weight:900;font-size:15px;line-height:1;cursor:pointer}
 .tbtn.plus{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2c1c04;border-color:transparent}
 .tbtn:disabled{opacity:.3}
+.addrrow{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
+.addrrow .alab{font-size:11.5px;font-weight:900;color:var(--mute);letter-spacing:.04em;flex:0 0 auto}
+.addrrow .acode{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#eafaf1;
+  background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px;
+  padding:5px 8px;word-break:break-all;flex:1 1 100%;
+}
 
 /* ---------- TV 전광판 ---------- */
 #view-tv{padding:0}
@@ -410,6 +425,13 @@ body.tv-on:not(.tidy) .tv{padding-top:calc(var(--barh) + env(safe-area-inset-top
 .dbnote .ico{font-size:16px;line-height:1.2;flex:0 0 auto}
 .dbnote b{display:block;color:#ffdf9b;font-size:13px;letter-spacing:-.2px}
 .dbnote small{display:block;font-weight:700;color:#e7c98f;font-size:11.5px;margin-top:2px}
+.dbnote .txt{flex:1}
+.dbrebtn{
+  flex:0 0 auto;align-self:center;border:1px solid rgba(240,194,94,.7);
+  background:linear-gradient(180deg,#ffe9b5,#e2ae44);color:#2c1c04;
+  font-weight:900;font-size:12.5px;padding:9px 12px;border-radius:11px;cursor:pointer;white-space:nowrap;
+}
+.dbrebtn[hidden]{display:none}
 
 /* ---------- 토스트 / 색종이 ---------- */
 .toast{
@@ -431,7 +453,6 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
 @media (max-width:520px){
   .brand-txt{display:none}
-  .mode{font-size:11px;padding:6px 8px}
 }
 @media (max-width:760px){
   .tvlive{grid-template-columns:1fr;grid-template-rows:auto 1fr}
@@ -448,12 +469,8 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
 <header class="bar" id="bar">
   <div class="brand"><span class="mk">🏆</span><span class="brand-txt">송년회 퀴즈</span></div>
-  <nav class="modes">
-    <button class="mode" data-mode="vote" type="button">📱 참석자</button>
-    <button class="mode" data-mode="admin" type="button">🔧 운영진</button>
-    <button class="mode" data-mode="tv" type="button">📺 TV</button>
-  </nav>
-  <div class="bar-tools" style="display:flex;gap:5px">
+  <span class="mode-tag" id="modeTag" hidden></span>
+  <div class="bar-tools">
     <button class="tool" id="btnFs" type="button" title="전체화면">⛶</button>
     <button class="tool" id="btnHide" type="button" title="상단 바 숨기기">▭</button>
   </div>
@@ -568,12 +585,11 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
     <div class="panel" id="lockPanel">
       <div class="kicker">운영진 전용</div>
-      <div class="panel-title">PIN 입력</div>
-      <p class="panel-sub">진행·출제·초기화는 운영진만 할 수 있어요.</p>
-      <input class="input" id="pinInput" type="tel" inputmode="numeric" maxlength="6" placeholder="••••" style="letter-spacing:.4em;text-align:center;font-size:22px;font-weight:800">
+      <div class="panel-title">비밀번호 입력</div>
+      <p class="panel-sub">진행·출제·초기화는 운영진만 할 수 있어요.<br>운영진에게 받은 비밀번호를 넣어 주세요.</p>
+      <input class="input" id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••" autocomplete="off" style="letter-spacing:.4em;text-align:center;font-size:22px;font-weight:800">
       <div style="height:10px"></div>
       <button class="btn primary big" id="unlockBtn" type="button">잠금 해제</button>
-      <p class="hint" style="text-align:center">기본 PIN은 <b>1212</b> 입니다.</p>
     </div>
 
     <div id="adminBody" hidden>
@@ -622,7 +638,7 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
           <div class="slots-row">
             <span class="label">보기 방식</span>
             <select class="input" id="quizMode">
-              <option value="choice">객관식 (2~4개)</option>
+              <option value="choice">객관식 (2~8개)</option>
               <option value="short">주관식·단답형</option>
             </select>
           </div>
@@ -631,12 +647,20 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
             <label class="optline"><span class="k">2</span><input class="input" id="opt2" type="text" maxlength="40" placeholder="보기 2"></label>
             <label class="optline"><span class="k">3</span><input class="input" id="opt3" type="text" maxlength="40" placeholder="보기 3 (선택)"></label>
             <label class="optline"><span class="k">4</span><input class="input" id="opt4" type="text" maxlength="40" placeholder="보기 4 (선택)"></label>
-            <div class="label" style="margin-top:10px">정답 번호</div>
-            <div class="seg small" id="ansSeg">
+            <label class="optline"><span class="k">5</span><input class="input" id="opt5" type="text" maxlength="40" placeholder="보기 5 (선택)"></label>
+            <label class="optline"><span class="k">6</span><input class="input" id="opt6" type="text" maxlength="40" placeholder="보기 6 (선택)"></label>
+            <label class="optline"><span class="k">7</span><input class="input" id="opt7" type="text" maxlength="40" placeholder="보기 7 (선택)"></label>
+            <label class="optline"><span class="k">8</span><input class="input" id="opt8" type="text" maxlength="40" placeholder="보기 8 (선택)"></label>
+            <div class="label" style="margin-top:10px">정답 번호 <span style="font-weight:700;color:#8fb6a4">(보기를 넣은 만큼만 고를 수 있어요)</span></div>
+            <div class="seg small ans" id="ansSeg">
               <button type="button" data-ans="1" class="on">1</button>
               <button type="button" data-ans="2">2</button>
               <button type="button" data-ans="3">3</button>
               <button type="button" data-ans="4">4</button>
+              <button type="button" data-ans="5">5</button>
+              <button type="button" data-ans="6">6</button>
+              <button type="button" data-ans="7">7</button>
+              <button type="button" data-ans="8">8</button>
             </div>
           </div>
           <div id="shortBox" hidden>
@@ -652,6 +676,31 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
       <div class="panel acard">
         <div class="h2">문제 목록</div>
         <div class="qlist" id="qList"></div>
+      </div>
+
+      <div class="panel acard">
+        <div class="h2">화면 주소</div>
+        <p class="hint" style="margin-top:0">화면마다 주소가 따로 있습니다. 참석자에게는 첫 번째 주소만 알려 주세요.</p>
+        <div class="addrrow"><span class="alab">📱 참석자</span><code class="acode" id="urlVote">—</code></div>
+        <div class="addrrow"><span class="alab">📺 TV 전광판</span><code class="acode" id="urlTv">—</code></div>
+        <div style="height:10px"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn sm" id="copyTv" type="button">TV 주소 복사</button>
+          <button class="btn sm" id="lockBtn" type="button">운영진 화면 잠그기</button>
+        </div>
+      </div>
+
+      <div class="panel acard">
+        <div class="h2">비밀번호 변경</div>
+        <p class="hint" style="margin-top:0">지금 쓰는 비밀번호를 확인한 뒤 새 번호로 바꿉니다. 바꾸면 다른 기기의 운영진 화면은 다시 입력해야 합니다.</p>
+        <div style="height:8px"></div>
+        <input class="input" id="pinCur" type="password" inputmode="numeric" maxlength="8" placeholder="지금 비밀번호" autocomplete="off">
+        <div style="height:8px"></div>
+        <input class="input" id="pinNew" type="password" inputmode="numeric" maxlength="8" placeholder="새 비밀번호 (숫자 4~8자리)" autocomplete="off">
+        <div style="height:8px"></div>
+        <input class="input" id="pinNew2" type="password" inputmode="numeric" maxlength="8" placeholder="새 비밀번호 한 번 더" autocomplete="off">
+        <div style="height:10px"></div>
+        <button class="btn primary big" id="pinChangeBtn" type="button">비밀번호 변경</button>
       </div>
 
       <div class="panel acard">
@@ -701,7 +750,8 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
 <div class="dbnote" id="dbNote" hidden>
   <span class="ico">⚠️</span>
-  <span><b id="dbNoteTitle">DB 초기 설정 필요</b><small id="dbNoteSub">Supabase SQL Editor 에서 setup.sql 을 한 번 실행해 주세요.</small></span>
+  <span class="txt"><b id="dbNoteTitle">DB 초기 설정 필요</b><small id="dbNoteSub">Supabase SQL Editor 에서 setup.sql 을 한 번 실행해 주세요.</small></span>
+  <button class="dbrebtn" id="dbRetry" type="button" hidden>다시 연결</button>
 </div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="confetti"></div>
@@ -716,11 +766,15 @@ var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
 
 /* ---------- 저장(이 기기 전용) ---------- */
-/* localStorage 에는 이 기기 키(voter_key)·내 이름/급수·운영진 PIN 만 저장합니다.
-   문제·투표·참석자·정답 순위는 모두 Supabase 에서 2~3초마다 새로 받아옵니다. */
+/* localStorage 에는 이 기기 키(voter_key)·내 이름/급수만 저장합니다.
+   문제·투표·참석자·정답 순위는 모두 Supabase 에서 2~3초마다 새로 받아옵니다.
+   운영진 비밀번호는 sessionStorage 에만 둠니다 → 탭을 닫으면 자동 잠금. */
 function lget(k){ try{ return localStorage.getItem(k)||''; }catch(e){ return ''; } }
 function lset(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function ldel(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function pget(k){ try{ return sessionStorage.getItem(k)||''; }catch(e){ return ''; } }
+function pset(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+function pdel(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
 var sget=lget, sset=lset, sdel=ldel;
 
 function voterKey(){
@@ -737,7 +791,9 @@ var SUPA = {
   url: 'https://ibvakjmfernjigyitlpa.supabase.co',
   key: 'sb_publishable_g40o2wZuA1fnnlBhmSlQXw_3JXgCRPw'
 };
-function rpc(fn, args){
+var RPC_TIMEOUT = 15000;   // 한 번 기다리는 시간 (15초)
+var RPC_WAIT    = 800;     // 자동 재시도 전 대기
+function rpcOnce(fn, args){
   var opt = {
     method:'POST',
     cache:'no-store',
@@ -747,7 +803,7 @@ function rpc(fn, args){
   var ctrl = (typeof AbortController!=='undefined') ? new AbortController() : null;
   if(ctrl){
     opt.signal = ctrl.signal;
-    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 12000);
+    setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, RPC_TIMEOUT);
   }
   return fetch(SUPA.url+'/rest/v1/rpc/'+fn, opt).then(function(r){
     return r.text().then(function(txt){
@@ -762,16 +818,36 @@ function rpc(fn, args){
     });
   });
 }
+function isTransient(e){
+  if(!e) return false;
+  if(e.status) return e.status>=500 || e.status===408 || e.status===429;
+  return true;   // 네트워크 끊김·시간 초과(AbortError)
+}
+function wait(ms){ return new Promise(function(ok){ setTimeout(ok, ms); }); }
+/* opts.retry: 일시적 끊김일 때 자동 재시도 횟수 (화면 읽기 같은 안전한 호출에만 사용) */
+function rpc(fn, args, opts){
+  var maxTry = 1 + Math.max(0, (opts && opts.retry) || 0);
+  function attempt(n){
+    return rpcOnce(fn, args).catch(function(e){
+      if(n < maxTry && isTransient(e)){
+        return wait(RPC_WAIT * n).then(function(){ return attempt(n+1); });
+      }
+      throw e;
+    });
+  }
+  return attempt(1);
+}
 
 /* ---------- DB 안내 배너 ---------- */
 var DB={ready:true};
-function setDb(ready,title,sub){
+function setDb(ready,title,sub,canRetry){
   DB.ready=!!ready;
   var el=$('#dbNote'); if(!el) return;
   if(ready){ el.hidden=true; return; }
-  var t=$('#dbNoteTitle'), s=$('#dbNoteSub');
+  var t=$('#dbNoteTitle'), s=$('#dbNoteSub'), b=$('#dbRetry');
   if(t) t.textContent=title||'연결을 확인해 주세요';
   if(s) s.textContent=sub||'';
+  if(b) b.hidden = !canRetry;
   el.hidden=false;
 }
 function markOk(){ if(!DB.ready) setDb(true); }
@@ -782,9 +858,9 @@ function isMissingSchema(e){
 }
 function handleErr(e){
   if(isMissingSchema(e)){
-    setDb(false,'DB 초기 설정 필요','Supabase SQL Editor 에서 setup.sql 을 한 번 실행해 주세요. 실행하면 자동으로 연결됩니다.');
+    setDb(false,'DB 초기 설정 필요','Supabase SQL Editor 에서 setup.sql 을 한 번 실행해 주세요. 실행하면 자동으로 연결됩니다.', false);
   }else{
-    setDb(false,'서버 연결이 잠시 끊겼어요','자동으로 계속 다시 시도합니다. 인터넷 연결을 확인해 주세요.');
+    setDb(false,'서버 연결이 잠시 끊겼어요','자동으로 계속 다시 시도합니다. [다시 연결]을 눌러도 됩니다.', true);
   }
 }
 
@@ -851,19 +927,34 @@ function toast(msg){
   toastTimer=setTimeout(function(){ el.classList.remove('on'); }, 2400);
 }
 
-/* ---------- 모드 ---------- */
-function setMode(m,silent){
+/* ---------- 모드 (주소로만 나뉩니다: /, ?mode=admin, ?mode=tv) ---------- */
+function modeFromUrl(){
+  var m='';
+  try{
+    var hit=/[?&]mode=(vote|admin|tv)\b/i.exec(location.search||'');
+    if(hit) m=hit[1].toLowerCase();
+  }catch(e){}
+  if(!m){
+    var h=(location.hash||'').replace('#','').toLowerCase();
+    if(h==='vote'||h==='admin'||h==='tv') m=h;
+  }
+  return MODES.indexOf(m)>=0 ? m : 'vote';
+}
+function setMode(m){
   if(MODES.indexOf(m)<0) m='vote';
   MODE=m;
-  if(!silent) sset('yq.mode',m);
   MODES.forEach(function(x){
     var v=document.getElementById('view-'+x); if(v) v.classList.toggle('on', x===m);
-    var b=$('.mode[data-mode="'+x+'"]'); if(b) b.classList.toggle('on', x===m);
   });
   document.body.classList.toggle('tv-on', m==='tv');
-  setTidy(false);
-  if(m==='admin'){ var p=$('#pinInput'); if(p && !p.value) p.value=UI.pin||''; }
-  try{ history.replaceState(null,'','#'+m); }catch(e){}
+  var tag=$('#modeTag');
+  if(tag){ tag.hidden = (m!=='admin'); tag.textContent = (m==='admin') ? '🔧 운영진' : ''; }
+  try{
+    document.title = (m==='tv') ? '🏆 송년회 퀴즈 · TV 전광판'
+                   : (m==='admin') ? '🔧 송년회 퀴즈 · 운영진'
+                   : '🏆 송년회 퀴즈';
+  }catch(e){}
+  setTidy(m==='tv');   // TV 는 처음부터 상단 바 없이 (오른쪽 아래 ☰ 메뉴로 열기)
   paintAll();
   if(ST) refresh();
 }
@@ -880,7 +971,7 @@ function refresh(){
   busy=true;
   var args={};
   if(MODE==='admin' && UI.pin) args.p_pin=UI.pin;
-  rpc('yearend_state', args).then(function(j){
+  rpc('yearend_state', args, {retry:1}).then(function(j){
     if(j && j.ok){ markOk(); ST=j; paintAll(); }
   }).catch(function(e){
     handleErr(e);
@@ -895,7 +986,7 @@ function loop(){
 }
 
 function loadMine(){
-  rpc('yearend_mine',{p_key:voterKey()}).then(function(j){
+  rpc('yearend_mine',{p_key:voterKey()}, {retry:1}).then(function(j){
     if(!j || !j.ok) return;
     MYVOTES = j.votes || {};
     MYANS = j.answers || {};
@@ -1157,6 +1248,7 @@ function paintQuiz(A){
     UI.quizPick='';
     var box=$('#quizChoices');
     if(box){
+      box.className = 'choices' + (choices.length>4 ? ' grid2' : '');
       box.innerHTML='';
       choices.forEach(function(text,i){
         var b=document.createElement('button'); b.type='button'; b.className='choice';
@@ -1356,7 +1448,7 @@ function admin(path, body, label){
   var payload = {};
   Object.keys(body||{}).forEach(function(k){ if(k!=='pin') payload[k]=body[k]; });
   rpc('yearend_admin',{
-    p_pin: UI.pin || sget('yq.pin'),
+    p_pin: UI.pin || pget('yq.pin'),
     p_action: act,
     p_payload: payload
   }).then(function(j){
@@ -1366,14 +1458,14 @@ function admin(path, body, label){
       return;
     }
     if(j && j.code==='pin'){
-      UI.pin=''; sdel('yq.pin');
+      UI.pin=''; pdel('yq.pin');
       if(ST) ST.admin=false;
       paintAll();
     }
     toast((j && j.message) || '처리하지 못했어요');
   }).catch(function(e){
     handleErr(e);
-    toast('연결이 잠시 끊겼어요');
+    toast('연결이 잠시 끊겼어요. 잠시 뒤 다시 눌러 주세요');
   });
 }
 
@@ -1425,6 +1517,9 @@ function paintAdmin(){
   paintCurConfirm();
   paintAllConfirm();
   paintForm();
+  var uv=$('#urlVote'), ut=$('#urlTv');
+  if(uv) uv.textContent = location.origin + location.pathname;
+  if(ut) ut.textContent = location.origin + location.pathname + '?mode=tv';
 }
 
 function mkBtn(label,act,q,cls){
@@ -1464,7 +1559,7 @@ function startEdit(q){
   var s=$('#newSlots'); if(s) s.value=String(q.slots||3);
   var c=$('#newScope'); if(c) c.value=q.scope||'all_members';
   var choices=q.choices||[];
-  [1,2,3,4].forEach(function(i){ var el=$('#opt'+i); if(el) el.value=choices[i-1]||''; });
+  for(var i=1;i<=8;i++){ var el=$('#opt'+i); if(el) el.value=choices[i-1]||''; }
   var ans=q.answer||'';
   UI.quizMode = choices.length ? 'choice' : 'short';
   var qm=$('#quizMode'); if(qm) qm.value=UI.quizMode;
@@ -1479,7 +1574,15 @@ function paintFormType(){
   var vf=$('#voteFields'), qf=$('#quizFields');
   if(vf) vf.hidden = UI.qtype!=='member_vote';
   if(qf) qf.hidden = UI.qtype!=='speed_quiz';
-  $$('#ansSeg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-ans')===String(UI.ansIdx)); });
+  /* 보기를 넣은 마지막 번호까지만 정답으로 고를 수 있다 */
+  var filled=0;
+  for(var i=1;i<=8;i++){ var o=$('#opt'+i); if(o && o.value.trim()) filled=i; }
+  if(filled>0 && UI.ansIdx>filled) UI.ansIdx=filled;
+  $$('#ansSeg button').forEach(function(b){
+    var n=parseInt(b.getAttribute('data-ans'),10)||1;
+    b.disabled = n>filled;
+    b.classList.toggle('on', n===UI.ansIdx);
+  });
   var cb=$('#choiceBox'), sb=$('#shortBox');
   if(cb) cb.hidden = UI.quizMode!=='choice';
   if(sb) sb.hidden = UI.quizMode!=='short';
@@ -1796,16 +1899,13 @@ function confetti(){
 /* ---------- 전체 그림 ---------- */
 function paintAll(){
   if(!ST) ST={ok:true,admin:false,active:null,questions:[],recent:[],tally:[],manual:{},members:0,grades:null};
-  paintVote();
+  if(MODE==='vote') paintVote();
   if(MODE==='admin') paintAdmin();
   if(MODE==='tv') paintTV();
 }
 
 /* ---------- 이벤트 ---------- */
 function bind(){
-  $$('.mode').forEach(function(b){
-    b.addEventListener('click',function(){ setMode(b.getAttribute('data-mode')); });
-  });
   var fs=$('#btnFs');
   if(fs) fs.addEventListener('click',function(){
     try{
@@ -1865,18 +1965,22 @@ function bind(){
   var ul=$('#unlockBtn');
   if(ul) ul.addEventListener('click',function(){
     var p=$('#pinInput'); var val=(p?p.value:'').trim();
-    if(!val){ toast('PIN을 입력해 주세요'); return; }
-    rpc('yearend_state',{p_pin:val}).then(function(j){
+    if(!val){ toast('비밀번호를 입력해 주세요'); return; }
+    ul.disabled=true;
+    rpc('yearend_state',{p_pin:val}, {retry:1}).then(function(j){
+      ul.disabled=false;
       if(j && j.ok && j.admin){
         markOk();
-        UI.pin=val; sset('yq.pin',val);
+        UI.pin=val; pset('yq.pin',val);
+        if(p) p.value='';
         ST=j; toast('운영진 화면을 열었어요'); paintAll();
       }else{
-        toast('PIN이 맞지 않습니다');
+        toast('비밀번호가 맞지 않습니다');
       }
     }).catch(function(e){
+      ul.disabled=false;
       handleErr(e);
-      toast(isMissingSchema(e) ? 'DB 초기 설정이 필요해요' : '연결이 잠시 끊겼어요');
+      toast(isMissingSchema(e) ? 'DB 초기 설정이 필요해요' : '연결이 잠시 끊겼어요. 다시 눌러 주세요');
     });
   });
   $$('#adminBody .abtns .btn').forEach(function(b){
@@ -1899,7 +2003,7 @@ function bind(){
     if(UI.qtype==='speed_quiz'){
       if(UI.quizMode==='choice'){
         var opts=[];
-        [1,2,3,4].forEach(function(i){ var el=$('#opt'+i); var v=el?el.value.trim():''; if(v) opts.push(v); });
+        for(var oi=1;oi<=8;oi++){ var el=$('#opt'+oi); var v=el?el.value.trim():''; if(v) opts.push(v); }
         if(opts.length<2){ toast('보기를 2개 이상 넣어 주세요'); return; }
         var ansEl=$('#opt'+UI.ansIdx); var ansText=ansEl?ansEl.value.trim():'';
         if(!ansText){ toast('정답 번호의 보기를 채워 주세요'); return; }
@@ -1918,8 +2022,9 @@ function bind(){
       admin('admin/question',payload,'문제를 추가했어요');
     }
     if(t) t.value='';
-    [1,2,3,4].forEach(function(i){ var el=$('#opt'+i); if(el) el.value=''; });
+    for(var ci=1;ci<=8;ci++){ var cel=$('#opt'+ci); if(cel) cel.value=''; }
     var sa2=$('#shortAnswer'); if(sa2) sa2.value='';
+    UI.ansIdx=1;
     paintForm();
   });
   var ce=$('#cancelEdit');
@@ -1929,7 +2034,7 @@ function bind(){
     var s=$('#newSlots'); if(s) s.value='3';
     var c=$('#newScope'); if(c) c.value='all_members';
     var qm=$('#quizMode'); if(qm) qm.value='choice';
-    [1,2,3,4].forEach(function(i){ var el=$('#opt'+i); if(el) el.value=''; });
+    for(var xi=1;xi<=8;xi++){ var xel=$('#opt'+xi); if(xel) xel.value=''; }
     var sa=$('#shortAnswer'); if(sa) sa.value='';
     paintForm();
   });
@@ -1948,6 +2053,74 @@ function bind(){
   var rs=$('#reseed');
   if(rs) rs.addEventListener('click',function(){ admin('admin/reseed',{},'샘플 문제를 불러왔어요'); });
 
+  /* 보기를 입력하는 대로 정답 번호 버튼을 켜고 끈다 */
+  for(var oi2=1;oi2<=8;oi2++){
+    (function(idx){
+      var el=$('#opt'+idx);
+      if(el) el.addEventListener('input',function(){ paintFormType(); });
+    })(oi2);
+  }
+
+  /* 운영진 비밀번호 변경 */
+  var pcb=$('#pinChangeBtn');
+  if(pcb) pcb.addEventListener('click',function(){
+    var cEl=$('#pinCur'), nEl=$('#pinNew'), n2El=$('#pinNew2');
+    var curPin=(cEl?cEl.value:'').trim(), newPin=(nEl?nEl.value:'').trim(), newPin2=(n2El?n2El.value:'').trim();
+    if(!/^[0-9]{4,8}$/.test(curPin)){ toast('지금 쓰는 비밀번호를 숫자로 넣어 주세요'); return; }
+    if(!/^[0-9]{4,8}$/.test(newPin)){ toast('새 비밀번호는 숫자 4~8자리로 정해 주세요'); return; }
+    if(newPin!==newPin2){ toast('새 비밀번호가 서로 달라요'); return; }
+    if(newPin===curPin){ toast('지금 비밀번호와 다른 번호로 정해 주세요'); return; }
+    pcb.disabled=true;
+    rpc('yearend_change_pin',{p_pin:curPin, p_new_pin:newPin}).then(function(j){
+      pcb.disabled=false;
+      if(j && j.ok){
+        UI.pin=newPin; pset('yq.pin',newPin);
+        if(cEl) cEl.value=''; if(nEl) nEl.value=''; if(n2El) n2El.value='';
+        toast('비밀번호를 바꿨어요. 운영진끼리만 따로 공유해 주세요');
+        refresh();
+      }else{
+        toast((j && j.message) || '비밀번호를 바꾸지 못했어요');
+      }
+    }).catch(function(e){
+      pcb.disabled=false;
+      handleErr(e);
+      toast('연결이 잠시 끊겼어요. 다시 눌러 주세요');
+    });
+  });
+
+  /* 운영진 화면 잠그기 */
+  var lkb=$('#lockBtn');
+  if(lkb) lkb.addEventListener('click',function(){
+    UI.pin=''; pdel('yq.pin');
+    if(ST) ST.admin=false;
+    var pi=$('#pinInput'); if(pi) pi.value='';
+    paintAll();
+    toast('운영진 화면을 잠갔어요');
+  });
+
+  /* TV 주소 복사 */
+  var cp=$('#copyTv');
+  if(cp) cp.addEventListener('click',function(){
+    var el=$('#urlTv'); var url=el?el.textContent:'';
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url);
+        toast('TV 주소를 복사했어요');
+        return;
+      }
+    }catch(e){}
+    toast('주소를 길게 눌러 복사해 주세요');
+  });
+
+  /* 배너의 [다시 연결] */
+  var dr=$('#dbRetry');
+  if(dr) dr.addEventListener('click',function(){
+    dr.disabled=true;
+    setTimeout(function(){ dr.disabled=false; }, 1200);
+    refresh();
+    toast('다시 연결을 시도합니다');
+  });
+
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden){ refresh(); paintAll(); }
   });
@@ -1955,20 +2128,23 @@ function bind(){
 
 /* ---------- 시작 ---------- */
 function init(){
-  var hash=(location.hash||'').replace('#','');
-  var m = MODES.indexOf(hash)>=0 ? hash : (sget('yq.mode')||'vote');
-  UI.name=sget('yq.name'); UI.title=sget('yq.title'); UI.grade=sget('yq.grade'); UI.pin=sget('yq.pin');
+  var m = modeFromUrl();
+  UI.name=sget('yq.name'); UI.title=sget('yq.title'); UI.grade=sget('yq.grade');
+  /* 예전 버전이 localStorage 에 둔 운영진 PIN 은 지우고, 이 탭의 sessionStorage 만 쓴다 */
+  try{ localStorage.removeItem('yq.pin'); }catch(e){}
+  try{ localStorage.removeItem('yq.mode'); }catch(e){}
+  UI.pin=pget('yq.pin');
   voterKey();
   buildGrades();
   buildMemberList();
   bind();
-  setMode(m, true);
+  setMode(m);
   syncEnter();
   paintAll();
   loadMine();
   refresh();
   loop();
-  if(UI.name && UI.grade) setTimeout(postCheckin, 600);
+  if(MODE==='vote' && UI.name && UI.grade) setTimeout(postCheckin, 600);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init);
 else init();

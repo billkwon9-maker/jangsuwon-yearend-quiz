@@ -16,8 +16,15 @@
 --  보안 설계
 --  · 모든 표(테이블)는 RLS 를 켜고 anon/authenticated 의 직접 접근 권한을 회수합니다.
 --    → 앱은 전부 RPC 함수로만 읽고 씁니다. 정답(quiz answer)이 공개 전에 새지 않습니다.
---  · 쓰기·진행·초기화는 PIN(기본 1212)을 검증하는 yearend_admin() 안에서만 이루어집니다.
---  · yearend_settings 에는 PIN 이 들어 있어 anon 이 직접 읽을 수 없습니다.
+--  · 쓰기·진행·초기화는 비밀번호(yearend_settings 의 pin)를 검증하는 yearend_admin() 안에서만 이루어집니다.
+--  · yearend_settings 에는 비밀번호가 들어 있어 anon 이 직접 읽을 수 없습니다.
+--  · 비밀번호는 운영진 화면의 [비밀번호 변경](yearend_change_pin)으로 언제든 바꿀 수 있습니다.
+--
+--  운영진 비밀번호 (중요)
+--  · 이 파일은 공개 저장소에 함께 올라가므로 실제 비밀번호를 여기에 적지 마세요.
+--  · 처음 실행할 때는 12번 블록의 'PUT_6_DIGIT_PIN_HERE' 를 실제 6자리 번호로 바꿔 넣고 실행합니다.
+--  · 번호를 안 바꾸고 실행하면, 옛 기본값(1212)이나 빈 값일 때만 임시 6자리 번호를 만들어
+--    Results 창에 안내합니다(그 번호로 들어가 바로 바꿔 주세요).
 -- ============================================================================
 
 begin;
@@ -179,7 +186,7 @@ as $fn$
   select lower(regexp_replace(coalesce(p_text, ''), '[[:space:]]+', '', 'g'));
 $fn$;
 
--- 보기 목록 정리: 문자열만, 공백 제거, 중복 제거, 40자, 최대 4개
+-- 보기 목록 정리: 문자열만, 공백 제거, 중복 제거, 40자, 최대 8개
 create or replace function public.yearend_choices(p_raw jsonb)
 returns jsonb
 language sql
@@ -194,7 +201,7 @@ as $fn$
     where btrim(e.value) <> ''
     group by left(btrim(e.value), 40)
     order by min(e.ord)
-    limit 4
+    limit 8
   ) z;
 $fn$;
 
@@ -1005,7 +1012,36 @@ end
 $fn$;
 
 -- ---------------------------------------------------------------------------
--- 10. 회원 명단 150명
+-- 10. 운영진 비밀번호 변경 (지금 비밀번호를 확인한 뒤 새 번호로)
+-- ---------------------------------------------------------------------------
+create or replace function public.yearend_change_pin(p_pin text, p_new_pin text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_cur text;
+  v_new text := btrim(coalesce(p_new_pin, ''));
+begin
+  select s.value into v_cur from public.yearend_settings s where s.key = 'pin';
+  if coalesce(v_cur, '') = '' or coalesce(p_pin, '') = '' or p_pin <> v_cur then
+    return public.yearend_err('pin', '지금 쓰는 비밀번호가 맞지 않습니다.');
+  end if;
+  if v_new !~ '^[0-9]{4,8}$' then
+    return public.yearend_err('bad_pin', '새 비밀번호는 숫자 4~8자리로 정해 주세요.');
+  end if;
+  if v_new = v_cur then
+    return public.yearend_err('same_pin', '지금 쓰는 비밀번호와 다른 번호로 정해 주세요.');
+  end if;
+
+  update public.yearend_settings set value = v_new where key = 'pin';
+  return jsonb_build_object('ok', true, 'message', '비밀번호를 바꿨습니다.');
+end
+$fn$;
+
+-- ---------------------------------------------------------------------------
+-- 11. 회원 명단 150명
 -- ---------------------------------------------------------------------------
 insert into public.yearend_members(ord, name, title) values
   (1, '강대광', '정회원'),
@@ -1161,10 +1197,36 @@ insert into public.yearend_members(ord, name, title) values
 on conflict (name) do update set title = excluded.title;
 
 -- ---------------------------------------------------------------------------
--- 11. 기본 설정 · 샘플 문제
+-- 12. 기본 설정 · 샘플 문제
+--    ※ 이 파일은 공개 저장소에 올라갑니다. 실제 비밀번호는 여기에 적지 않습니다.
+--      처음 실행할 때만 아래 'PUT_6_DIGIT_PIN_HERE' 를 실제 6자리 번호로 바꿔 실행하세요.
+--    · 지금 값이 비어 있거나 옛 기본값(1212)일 때만 새 번호로 바꿉니다.
+--      (운영진이 [비밀번호 변경]으로 이미 바꿨으면 그대로 둡니다.)
 -- ---------------------------------------------------------------------------
-insert into public.yearend_settings(key, value) values ('pin', '1212')
-on conflict (key) do nothing;
+do $pininit$
+declare
+  v_new text := btrim('PUT_6_DIGIT_PIN_HERE');
+  v_cur text;
+begin
+  select value into v_cur from public.yearend_settings where key = 'pin';
+
+  if v_new ~ '^[0-9]{6}$' then
+    if coalesce(v_cur, '') in ('', '1212') then
+      insert into public.yearend_settings(key, value) values ('pin', v_new)
+      on conflict (key) do update set value = excluded.value;
+      raise notice '운영진 비밀번호를 넣어 주신 값으로 설정했습니다. (옛 기본값 1212 폐기)';
+    else
+      raise notice '운영진 비밀번호는 이미 설정되어 있어 그대로 두었습니다. 바꾸려면 운영진 화면의 [비밀번호 변경]을 쓰세요.';
+    end if;
+  elsif coalesce(v_cur, '') in ('', '1212') then
+    -- 번호를 안 바꾸고 실행한 경우: 1212 는 폐기하고 임시 번호를 만들어 Results 창에 알려 줍니다.
+    v_new := (100000 + floor(random() * 900000))::int::text;
+    insert into public.yearend_settings(key, value) values ('pin', v_new)
+    on conflict (key) do update set value = excluded.value;
+    raise notice '운영진 임시 비밀번호: %  (운영진 화면에서 바로 바꿔 주세요)', v_new;
+  end if;
+end
+$pininit$;
 
 do $seed$
 declare
@@ -1189,7 +1251,7 @@ end
 $seed$;
 
 -- ---------------------------------------------------------------------------
--- 12. 실행 권한 (앱이 부르는 RPC 만 anon 에게 허용)
+-- 13. 실행 권한 (앱이 부르는 RPC 만 anon 에게 허용)
 -- ---------------------------------------------------------------------------
 do $grant$
 begin
@@ -1200,7 +1262,8 @@ begin
                public.yearend_checkin(text, text, text),
                public.yearend_vote(bigint, text, text, text, jsonb),
                public.yearend_answer(bigint, text, text, text, text),
-               public.yearend_admin(text, text, jsonb)
+               public.yearend_admin(text, text, jsonb),
+               public.yearend_change_pin(text, text)
              to anon';
   end if;
   if exists (select 1 from pg_roles where rolname = 'authenticated') then
@@ -1210,7 +1273,8 @@ begin
                public.yearend_checkin(text, text, text),
                public.yearend_vote(bigint, text, text, text, jsonb),
                public.yearend_answer(bigint, text, text, text, text),
-               public.yearend_admin(text, text, jsonb)
+               public.yearend_admin(text, text, jsonb),
+               public.yearend_change_pin(text, text)
              to authenticated';
   end if;
 end
@@ -1232,8 +1296,8 @@ commit;
 notify pgrst, 'reload schema';
 
 -- ============================================================================
--- 끝. 확인 방법
---   select * from public.yearend_settings;   -- pin=1212, seeded=1
+-- 끝. 확인 방법 (SQL Editor 에서)
+--   select key, left(value,2) || '****' from public.yearend_settings where key = 'pin';  -- 비밀번호는 가려서 확인
 --   select count(*) from public.yearend_members;  -- 150
 --   select id, title, status from public.yearend_questions order by ord;  -- 4개
 -- ============================================================================
