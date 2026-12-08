@@ -23,12 +23,16 @@
 --  운영진 비밀번호 (중요)
 --  · 이 파일은 공개 저장소에 함께 올라가므로 실제 비밀번호를 여기에 적지 마세요.
 --  · 처음 실행할 때는 12번 블록의 'PUT_6_DIGIT_PIN_HERE' 를 실제 6자리 번호로 바꿔 넣고 실행합니다.
---  · 번호를 안 바꾸고 실행하면, 옛 기본값(1212)이나 빈 값일 때만 임시 6자리 번호를 만들어
---    Results 창에 안내합니다(그 번호로 들어가 바로 바꿔 주세요).
+--  · 번호를 바꾸지 않고 실행하면, 옛 기본값(1212)이거나 빈 값일 때 안내 오류가 나고 아무것도 바뀌지 않습니다.
+--    (그때 번호를 넣고 다시 실행하면 됩니다. 이미 번호가 정해져 있으면 그대로 두고 지나갑니다.)
+--
+--  주관식 채점
+--  · 정답란에 쉼표로 여러 표현을 넣을 수 있습니다: 셔틀콕, 셔틀 콕, 셔틀곡
+--  · 공백·문장부호·기호·대소문자는 무시하고 비교합니다(yearend_norm).
+--  · 그래도 틀린 답은 운영진 화면에서 [정답 인정]으로 바로 고칠 수 있습니다(yearend_admin 의 mark_answer).
 -- ============================================================================
 
 begin;
-
 -- ---------------------------------------------------------------------------
 -- 1. 테이블
 -- ---------------------------------------------------------------------------
@@ -177,13 +181,52 @@ begin
 end
 $fn$;
 
--- 정답 비교용 정규화 (공백 무시 + 소문자)
+-- 정답 비교용 정규화 (공백·문장부호·기호·대소문자 무시)
+--   예: '셔틀 콕.', '셔틀콕', '셔틀콕!' → 모두 '셔틀콕'
 create or replace function public.yearend_norm(p_text text)
 returns text
 language sql
 immutable
 as $fn$
-  select lower(regexp_replace(coalesce(p_text, ''), '[[:space:]]+', '', 'g'));
+  select lower(regexp_replace(coalesce(p_text, ''), '[^[:alnum:]]', '', 'g'));
+$fn$;
+
+-- 정답 인정 여부: 정답란에 쉼표로 여러 표현이 들어 있을 수 있다 (예: '셔틀콕, 셔틀 콕, 셔틀곡')
+create or replace function public.yearend_answer_ok(p_given text, p_answer text)
+returns boolean
+language sql
+immutable
+as $fn$
+  select exists (
+    select 1
+    from regexp_split_to_table(coalesce(p_answer, ''), '[,，]') as a(part)
+    where public.yearend_norm(part) <> ''
+      and public.yearend_norm(part) = public.yearend_norm(p_given)
+  );
+$fn$;
+
+-- 정답 순위 다시 매기기 (운영진이 정답을 수동으로 인정/취소했을 때)
+create or replace function public.yearend_reset_ranks(p_qid bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $fn$
+begin
+  with ordered as (
+    select a.id, row_number() over (order by a.created_at, a.id) as rn
+      from public.yearend_quiz_answers a
+     where a.question_id = p_qid and a.correct
+  )
+  update public.yearend_quiz_answers x
+     set rank = ordered.rn
+    from ordered
+   where x.id = ordered.id;
+
+  update public.yearend_quiz_answers
+     set rank = 0
+   where question_id = p_qid and not correct;
+end
 $fn$;
 
 -- 보기 목록 정리: 문자열만, 공백 제거, 중복 제거, 40자, 최대 8개
@@ -269,6 +312,7 @@ declare
   v_tally      jsonb := '[]'::jsonb;
   v_manual     jsonb := '{}'::jsonb;
   v_attendees  jsonb := '[]'::jsonb;
+  v_answers    jsonb := '[]'::jsonb;
   v_voters     integer := 0;
   v_correct    integer := 0;
   v_picks      integer := 0;
@@ -356,6 +400,30 @@ begin
           'answer', coalesce(v_q.answer, ''),
           'top',    v_tops
         );
+      end if;
+
+      -- 운영진에게는 제출한 답 전부를 보낸다(수동 채점용). 참석자에게는 가지 않는다.
+      if v_admin then
+        select coalesce(
+                 jsonb_agg(
+                   jsonb_build_object(
+                     'id',      z.id,
+                     'name',    z.name,
+                     'grade',   z.grade,
+                     'answer',  z.answer,
+                     'correct', z.correct,
+                     'rank',    z.rank,
+                     'ms',      z.ms
+                   ) order by z.created_at, z.id
+                 ), '[]'::jsonb)
+          into v_answers
+          from (select a.id, a.name, a.grade, a.answer, a.correct, a.rank, a.ms, a.created_at
+                  from public.yearend_quiz_answers a
+                 where a.question_id = v_q.id
+                 order by a.created_at, a.id
+                 limit 200) z;
+
+        v_active := v_active || jsonb_build_object('answers', v_answers);
       end if;
 
     else
@@ -691,8 +759,7 @@ begin
     );
   end if;
 
-  v_correct := public.yearend_norm(v_q.answer) <> ''
-               and public.yearend_norm(v_ans) = public.yearend_norm(v_q.answer);
+  v_correct := public.yearend_answer_ok(v_ans, v_q.answer);
 
   if v_q.opened_at is not null then
     v_ms := greatest(0, round(extract(epoch from (now() - v_q.opened_at)) * 1000)::int);
@@ -780,7 +847,7 @@ begin
 
     if v_qtype = 'speed_quiz' then
       v_choices := public.yearend_choices(v_pay->'choices');
-      v_answer  := left(btrim(coalesce(v_pay->>'answer', '')), 60);
+      v_answer  := left(btrim(coalesce(v_pay->>'answer', '')), 120);
       v_n := jsonb_array_length(v_choices);
       if v_n = 1 then
         return public.yearend_err('no_choices', '보기를 2개 이상 넣어 주세요.');
@@ -836,7 +903,7 @@ begin
           case when jsonb_typeof(v_pay->'choices') = 'array'
                then v_pay->'choices' else coalesce(v_q.choices, '[]'::jsonb) end
         );
-        v_answer := left(btrim(coalesce(v_pay->>'answer', coalesce(v_q.answer, ''))), 60);
+        v_answer := left(btrim(coalesce(v_pay->>'answer', coalesce(v_q.answer, ''))), 120);
         v_n := jsonb_array_length(v_choices);
         if v_n = 1 then
           return public.yearend_err('no_choices', '보기를 2개 이상 넣어 주세요.');
@@ -1004,6 +1071,30 @@ begin
     on conflict (question_id, name) do update set n = excluded.n;
 
     return public.yearend_state(p_pin);
+
+  -- 주관식 수동 채점 ---------------------------------------------------------
+  -- 의미가 맞는데 맞춤법만 틀린 답을 운영진이 정답/오답으로 바꾼다.
+  -- 바꾸면 순위(rank)·TV 순위표(top)도 그 자리에서 다시 매겨진다.
+  elsif v_act = 'mark_answer' then
+    v_id := public.yearend_to_bigint(v_pay->>'answer_id');
+    if v_id is null then
+      return public.yearend_err('bad_answer', '응답을 찾을 수 없어요.');
+    end if;
+
+    select * into v_q from public.yearend_quiz_answers a where a.id = v_id;
+    if not found then
+      return public.yearend_err('bad_answer', '응답을 찾을 수 없어요.');
+    end if;
+
+    update public.yearend_quiz_answers
+       set correct = case when lower(btrim(coalesce(v_pay->>'correct', 'true')))
+                               in ('false', 'f', '0', 'no', 'n', 'off', '오답')
+                          then false else true end
+     where id = v_id;
+
+    perform public.yearend_reset_ranks(v_q.question_id);
+
+    return public.yearend_state(p_pin) || jsonb_build_object('marked', v_id);
 
   else
     return public.yearend_err('bad_action', '알 수 없는 요청이에요: ' || coalesce(v_act, ''));
@@ -1219,11 +1310,8 @@ begin
       raise notice '운영진 비밀번호는 이미 설정되어 있어 그대로 두었습니다. 바꾸려면 운영진 화면의 [비밀번호 변경]을 쓰세요.';
     end if;
   elsif coalesce(v_cur, '') in ('', '1212') then
-    -- 번호를 안 바꾸고 실행한 경우: 1212 는 폐기하고 임시 번호를 만들어 Results 창에 알려 줍니다.
-    v_new := (100000 + floor(random() * 900000))::int::text;
-    insert into public.yearend_settings(key, value) values ('pin', v_new)
-    on conflict (key) do update set value = excluded.value;
-    raise notice '운영진 임시 비밀번호: %  (운영진 화면에서 바로 바꿔 주세요)', v_new;
+    -- 번호를 바꾸지 않고 실행한 경우: 옛 기본값(1212)은 다시 쓰지 않습니다.
+    raise exception '운영진 비밀번호를 꼭 정해야 합니다. setup.sql 12번 블록의 ''PUT_6_DIGIT_PIN_HERE'' 를 실제 6자리 번호로 바꾸고 다시 실행해 주세요.';
   end if;
 end
 $pininit$;
@@ -1286,6 +1374,8 @@ revoke all on function
   public.yearend_to_int(text, integer),
   public.yearend_to_bigint(text),
   public.yearend_norm(text),
+  public.yearend_answer_ok(text, text),
+  public.yearend_reset_ranks(bigint),
   public.yearend_choices(jsonb),
   public.yearend_tally(bigint, integer)
 from public;

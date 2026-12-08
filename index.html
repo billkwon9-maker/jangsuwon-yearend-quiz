@@ -267,6 +267,16 @@ select.input{padding:11px 12px;flex:1}
 .tbtn{width:30px;height:30px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#e8f5ee;font-weight:900;font-size:15px;line-height:1;cursor:pointer}
 .tbtn.plus{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:#2c1c04;border-color:transparent}
 .tbtn:disabled{opacity:.3}
+/* 주관식 채점 목록 */
+.glist{margin-top:10px;max-height:44vh;overflow-y:auto;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.2)}
+.grow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"nm st" "ans btn";gap:4px 8px;padding:10px 11px;border-bottom:1px solid rgba(255,255,255,.06);align-items:center}
+.grow:last-child{border-bottom:0}
+.grow.ok{background:rgba(95,211,160,.08)}
+.grow .gn{grid-area:nm;font-weight:900;font-size:13.5px;color:#eafaf1}
+.grow .ga{grid-area:ans;font-size:13px;color:#cfe6da;word-break:break-all}
+.grow .gb2{grid-area:st;font-size:10.5px;font-weight:900;letter-spacing:.04em;padding:3px 7px;border-radius:999px;border:1px solid rgba(255,111,98,.5);color:#ffd9d4;background:rgba(255,111,98,.12);white-space:nowrap}
+.grow .gb2.ok{border-color:rgba(95,211,160,.55);color:#b8f5d7;background:rgba(95,211,160,.16)}
+.grow .btn{grid-area:btn;justify-self:end;padding:7px 10px;font-size:11.5px;border-radius:10px}
 .addrrow{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
 .addrrow .alab{font-size:11.5px;font-weight:900;color:var(--mute);letter-spacing:.04em;flex:0 0 auto}
 .addrrow .acode{
@@ -609,6 +619,12 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
         <div class="atally" id="aTally"></div>
       </div>
 
+      <div class="panel acard" id="gradePanel" hidden>
+        <div class="row-between"><div class="h2">퀴즈 채점</div><span class="badge" id="gradeBadge">0 / 0</span></div>
+        <p class="hint" style="margin-top:6px">나이 든 회원은 맞춤법이 틀리기 쉬워요. <b>뜻이 맞으면 [정답 인정]</b>을 누르면 바로 순위와 TV 화면에 들어갑니다.</p>
+        <div class="glist" id="gradeList"></div>
+      </div>
+
       <div class="panel acard">
         <div class="h2" id="formTitle">새 문제 출제</div>
         <div class="seg" id="typeSeg">
@@ -664,8 +680,9 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
             </div>
           </div>
           <div id="shortBox" hidden>
-            <div class="label" style="margin-top:10px">정답</div>
-            <input class="input" id="shortAnswer" type="text" maxlength="60" placeholder="예: 천도복숭아 (공백·대소문자 무시)">
+            <div class="label" style="margin-top:10px">정답 <span style="font-weight:700;color:#8fb6a4">(여러 표현은 쉼표로 구분)</span></div>
+            <input class="input" id="shortAnswer" type="text" maxlength="120" placeholder="예: 셔틀콕, 셔틀 콕, 셔틀곡">
+            <p class="hint">공백·문장부호·대소문자는 무시하고 비교합니다. 그래도 틀리면 운영진 화면 [퀴즈 채점]에서 바로 정답으로 인정할 수 있어요.</p>
           </div>
         </div>
 
@@ -885,7 +902,8 @@ function matchMember(name,q){
 
 /* ---------- 상태 ---------- */
 var ST = null, MODE='vote', TIDY=false, MYVOTES={}, MYANS={}, CUR_QID=null;
-var ROWS={}, QSIG='', TSIG='', TVSIG='', PICK_SIG='', QUIZ_SIG='', LAST_STATUS=null;
+var LAST_REVEALED=null, LAST_REVEALED_AT=0;
+var ROWS={}, QSIG='', TSIG='', TVSIG='', PICK_SIG='', QUIZ_SIG='', GRADE_SIG='', LAST_STATUS=null;
 var UI = {
   step:'enter', name:'', title:'', grade:'', custom:false, nameQ:'',
   pickQ:'', picks:[], pin:'', tallyQ:'', confirm:null, curConfirm:null, allConfirm:false, edit:null,
@@ -1205,6 +1223,13 @@ function paintVote(){
     applyFilter();
   }
   var isQuiz = !!(A && A.qtype==='speed_quiz');
+  /* 결과가 공개된 문제는 내 기록(정답/순위)을 서버에서 다시 받아 온다.
+     운영진이 주관식을 [정답 인정]으로 고친 경우에도 내 화면이 따라간다. */
+  if(isQuiz && A.status==='revealed'){
+    if(A.id!==LAST_REVEALED || Date.now()-LAST_REVEALED_AT>10000){
+      LAST_REVEALED=A.id; LAST_REVEALED_AT=Date.now(); loadMine();
+    }
+  }
   // 운영진이 초기화하면 내 기록도 지워져 다시 참여할 수 있다.
   if(A && A.status==='open' && A.voters===0){
     if(MYANS[String(A.id)]) delete MYANS[String(A.id)];
@@ -1302,6 +1327,18 @@ function submitQuiz(){
   });
 }
 function fmtSec(ms){ return (Math.max(0,ms)/1000).toFixed(1)+'초'; }
+/* 정답란이 '셔틀콕, 셔틀 콕' 처럼 여러 표현일 때: 화면에는 첫 표현만 보여 준다 */
+function answerParts(t){
+  return String(t||'').split(/[,，]/).map(function(x){ return x.trim(); }).filter(function(x){ return x; });
+}
+function answerMain(t){
+  var p=answerParts(t);
+  return p.length ? p[0] : String(t||'').trim();
+}
+function answerExtra(t){
+  var p=answerParts(t);
+  return p.length>1 ? p.length-1 : 0;
+}
 function paintQuizDone(A){
   var me = MYANS[String(A.id)] || {};
   var em=$('#qdEmoji'), t=$('#qdTitle'), sub=$('#qdSub'), q=$('#qdQ'), live=$('#qdLive');
@@ -1397,7 +1434,7 @@ function paintWait(A){
   if(em) em.textContent='🏆';
   if(A.qtype==='speed_quiz'){
     if(t) t.textContent='정답 발표!';
-    if(sub) sub.textContent='정답 · '+(A.answer||'');
+    if(sub) sub.textContent='정답 · '+answerMain(A.answer)+(answerExtra(A.answer)>0 ? ' (다른 표현 '+answerExtra(A.answer)+'개도 정답)' : '');
     if(!box) return;
     var tops=(A.top||[]).slice(0,3);
     if(!tops.length){ var e0=document.createElement('div'); e0.className='sub'; e0.textContent='정답자가 없어요'; box.appendChild(e0); return; }
@@ -1441,7 +1478,7 @@ var ADMIN_ACT = {
   'admin/question':'question', 'admin/update':'update',
   'admin/open':'open', 'admin/close':'close', 'admin/reveal':'reveal',
   'admin/reset':'reset', 'admin/delete':'delete',
-  'admin/reseed':'reseed', 'admin/tally':'tally'
+  'admin/reseed':'reseed', 'admin/tally':'tally', 'admin/mark_answer':'mark_answer'
 };
 function admin(path, body, label){
   var act = ADMIN_ACT[path] || String(path||'').replace('admin/','');
@@ -1514,6 +1551,7 @@ function paintAdmin(){
   }
   paintQuestions();
   paintTally();
+  paintGrade();
   paintCurConfirm();
   paintAllConfirm();
   paintForm();
@@ -1687,6 +1725,52 @@ function paintTally(){
   });
 }
 
+/* 주관식 채점: 낸 답 전부를 보여 주고 [정답 인정]/[정답 취소] */
+function paintGrade(){
+  var panel=$('#gradePanel'); if(!panel) return;
+  var A=activeQ();
+  var on = !!(A && A.qtype==='speed_quiz');
+  panel.hidden = !on;
+  if(!on){ GRADE_SIG=''; return; }
+
+  var list = A.answers || [];
+  var okN = 0;
+  list.forEach(function(r){ if(r.correct) okN++; });
+  var badge=$('#gradeBadge');
+  if(badge) badge.textContent = okN + ' / ' + list.length + ' 정답';
+
+  var sig = A.id + '|' + list.map(function(r){ return r.id+':'+(r.correct?1:0)+':'+r.rank; }).join(',');
+  if(sig===GRADE_SIG) return;
+  GRADE_SIG=sig;
+
+  var box=$('#gradeList'); if(!box) return;
+  box.innerHTML='';
+  if(!list.length){
+    var e=document.createElement('div'); e.className='empty-line';
+    e.textContent='아직 낸 답이 없어요. 문제를 [시작]하면 답이 들어오는 대로 여기에 쌓입니다.';
+    box.appendChild(e); return;
+  }
+  list.forEach(function(r){
+    var row=document.createElement('div');
+    row.className='grow' + (r.correct ? ' ok' : '');
+    var nm=document.createElement('span'); nm.className='gn';
+    nm.textContent=(r.rank ? r.rank+'. ' : '')+r.name+(r.grade ? ' · '+r.grade : '');
+    var ga=document.createElement('span'); ga.className='ga'; ga.textContent='“'+r.answer+'”';
+    var st=document.createElement('span'); st.className='gb2'+(r.correct?' ok':'');
+    st.textContent = r.correct ? ('정답'+(r.rank?' '+r.rank+'등':'')) : '오답';
+    var btn=document.createElement('button'); btn.type='button';
+    btn.className='btn sm'+(r.correct?'':' gold');
+    btn.textContent = r.correct ? '정답 취소' : '정답 인정';
+    btn.addEventListener('click',function(){
+      btn.disabled=true;
+      admin('admin/mark_answer', {answer_id:r.id, correct:!r.correct},
+            r.correct ? '정답을 취소했어요' : '정답으로 인정했어요');
+    });
+    row.appendChild(nm); row.appendChild(ga); row.appendChild(st); row.appendChild(btn);
+    box.appendChild(row);
+  });
+}
+
 function paintAllConfirm(){
   var box=$('#allConfirm'); if(!box) return;
   if(!UI.allConfirm){ box.hidden=true; box.innerHTML=''; return; }
@@ -1845,8 +1929,14 @@ function tvQuizReveal(A){
   var wrap=document.createElement('div'); wrap.className='tvquiz';
   var ans=document.createElement('div'); ans.className='ansline';
   var lbl=document.createElement('span'); lbl.textContent='정답 · ';
-  var bb=document.createElement('b'); bb.textContent=A.answer||'';
+  var bb=document.createElement('b'); bb.textContent=answerMain(A.answer);
   ans.appendChild(lbl); ans.appendChild(bb);
+  if(answerExtra(A.answer)>0){
+    var more=document.createElement('span');
+    more.style.cssText='font-size:.72em;font-weight:800;color:#cfe6da;margin-left:.6em';
+    more.textContent='+'+answerExtra(A.answer)+'개 표현도 정답';
+    ans.appendChild(more);
+  }
   wrap.appendChild(ans);
 
   var top=(A.top||[]);
