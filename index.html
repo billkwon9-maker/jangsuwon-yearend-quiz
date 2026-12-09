@@ -665,6 +665,7 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
       <div class="panel acard" id="gradePanel" hidden>
         <div class="row-between"><div class="h2">퀴즈 채점</div><span class="badge" id="gradeBadge">0 / 0</span></div>
         <p class="hint" style="margin-top:6px">나이 든 회원은 맞춤법이 틀리기 쉬워요. <b>뜻이 비슷한 답만 시간 순서대로</b> 모았습니다. <b>[정답 인정]</b>을 누르면 바로 순위와 TV 화면에 들어갑니다.</p>
+        <div class="mini-title" id="gradeSimTitle" hidden>비슷한 오답 (승인 대기)</div>
         <div class="glist" id="gradeSim"></div>
         <details class="gfold" id="gradeOkFold">
           <summary>✅ 정답자 <b id="gradeOkN">0</b>명</summary>
@@ -1994,6 +1995,11 @@ function paintGrade(){
 
   var badge=$('#gradeBadge');
   if(badge) badge.textContent = '정답 '+ok.length+' · 유사 '+sim.length+' · 그 외 '+other.length;
+  var simTitle=$('#gradeSimTitle');
+  if(simTitle){
+    simTitle.hidden = !sim.length;
+    simTitle.textContent = '비슷한 오답 (승인 대기) ' + sim.length + '명';
+  }
 
   var sig = A.id+'|'+A.answer+'|'+list.map(function(r){
     return r.id+':'+(r.correct?1:0)+':'+r.rank+':'+r.tries+':'+r.answer;
