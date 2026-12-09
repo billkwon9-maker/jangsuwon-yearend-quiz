@@ -277,6 +277,42 @@ select.input{padding:11px 12px;flex:1}
 .grow .gb2{grid-area:st;font-size:10.5px;font-weight:900;letter-spacing:.04em;padding:3px 7px;border-radius:999px;border:1px solid rgba(255,111,98,.5);color:#ffd9d4;background:rgba(255,111,98,.12);white-space:nowrap}
 .grow .gb2.ok{border-color:rgba(95,211,160,.55);color:#b8f5d7;background:rgba(95,211,160,.16)}
 .grow .btn{grid-area:btn;justify-self:end;padding:7px 10px;font-size:11.5px;border-radius:10px}
+.grow .gn .tm{font-weight:700;font-size:11px;color:var(--mute);margin-left:5px;letter-spacing:0}
+.grow .ga.soft{color:#f7d9a8}
+.gfold{margin-top:9px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.16);overflow:hidden}
+.gfold>summary{cursor:pointer;list-style:none;padding:10px 12px;font-size:12.5px;font-weight:900;color:var(--mute);display:flex;align-items:center;gap:6px}
+.gfold>summary::-webkit-details-marker{display:none}
+.gfold>summary::after{content:'▾';margin-left:auto;font-size:11px;opacity:.7}
+.gfold[open]>summary::after{content:'▴'}
+.gfold>summary b{color:var(--gold-2)}
+.gfold .glist{margin-top:0;border:0;border-radius:0;max-height:36vh}
+.gnote{padding:12px;font-size:12.5px;color:var(--mute);line-height:1.5}
+.qnotice{margin:12px 0 0;padding:11px 13px;border-radius:13px;border:1px solid rgba(255,111,98,.45);background:rgba(255,111,98,.12);color:#ffd9d4;font-size:13px;font-weight:800;text-align:center;line-height:1.5}
+.qnotice[hidden]{display:none}
+/* ---------- QR ---------- */
+.qrwhite{background:#fff;padding:8px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.qrwhite img{display:block;width:100%;height:auto;border-radius:6px}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:9px}
+.qrcap{font-size:12px;font-weight:900;color:#0a3527;text-align:center;line-height:1.3}
+.tvidle-cols{display:grid;grid-template-columns:1fr auto;gap:calc(var(--k)*3.4);align-items:center;width:100%}
+.tvqr{width:calc(var(--k)*13.5);max-width:42vw}
+.tvqr .qrcap{font-size:max(10px,calc(var(--k)*1.05))}
+.tv-qr-mini{position:absolute;right:calc(var(--k)*2.6);bottom:calc(var(--k)*3.4);z-index:6;width:calc(var(--k)*6.4);background:#fff;padding:calc(var(--k)*.45);border-radius:calc(var(--k)*.6);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.tv-qr-mini img{width:100%;display:block}
+.tv-qr-mini .cap{font-size:max(7px,calc(var(--k)*.6));font-weight:900;color:#0a3527;text-align:center;line-height:1.2;margin-top:2px}
+.tv-qr-mini[hidden]{display:none}
+.qrmodal{position:fixed;inset:0;z-index:250;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(2,10,6,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.qrmodal[hidden]{display:none}
+.qrcard{background:linear-gradient(180deg,#0e3a28,#08251a);border:1px solid rgba(240,194,94,.42);border-radius:22px;padding:16px;max-width:440px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.qrcard h3{margin:0;font-size:16px;font-weight:900;color:#fff3d4}
+.qrgrid{display:grid;grid-template-columns:1fr;gap:10px}
+.qritem{display:flex;gap:12px;align-items:center;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:10px;background:rgba(0,0,0,.22)}
+.qritem .qrwhite{flex:0 0 auto;width:104px;padding:6px;border-radius:12px}
+.qritem .qi-txt{min-width:0}
+.qritem .qi-h{font-size:13.5px;font-weight:900;color:#eafaf1}
+.qritem .qi-u{font-size:11px;color:var(--mute);word-break:break-all;margin-top:3px;line-height:1.35}
+.qraccess{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 10px}
+.qraccess-tip{font-size:11.5px;color:var(--mute);font-weight:700;line-height:1.35}
 .addrrow{display:flex;align-items:center;gap:8px;margin-top:7px;flex-wrap:wrap}
 .addrrow .alab{font-size:11.5px;font-weight:900;color:var(--mute);letter-spacing:.04em;flex:0 0 auto}
 .addrrow .acode{
@@ -550,9 +586,10 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
         <div style="height:14px"></div>
         <input class="input" id="quizInput" type="text" placeholder="정답을 입력하세요" autocomplete="off" spellcheck="false">
       </div>
+      <div class="qnotice" id="quizNotice" hidden></div>
       <div style="height:12px"></div>
       <button class="btn primary big" id="quizSubmit" type="button" disabled>정답 제출</button>
-      <div class="hint" style="text-align:center">한 번만 낼 수 있어요 · 서버에 도착한 순서로 순위가 정해져요</div>
+      <div class="hint" style="text-align:center" id="quizHint">한 번만 낼 수 있어요 · 서버에 도착한 순서로 순위가 정해져요</div>
       <button class="linky" id="whoBtn3" type="button">내 이름 바꾸기</button>
     </div>
 
@@ -604,6 +641,11 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
     <div id="adminBody" hidden>
 
+      <div class="qraccess">
+        <button class="btn sm" id="qrBtnTop" type="button">📱 접속 QR 크게 보기</button>
+        <span class="qraccess-tip">현장에서 화면에 띄워 회원·운영진·TV 주소를 한 번에 공유</span>
+      </div>
+
       <div class="panel acard">
         <div class="row-between"><div class="h2">지금 진행</div><span class="badge" id="aStatus">문제 없음</span></div>
         <div class="aq" id="aQuestion">—</div>
@@ -621,8 +663,16 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 
       <div class="panel acard" id="gradePanel" hidden>
         <div class="row-between"><div class="h2">퀴즈 채점</div><span class="badge" id="gradeBadge">0 / 0</span></div>
-        <p class="hint" style="margin-top:6px">나이 든 회원은 맞춤법이 틀리기 쉬워요. <b>뜻이 맞으면 [정답 인정]</b>을 누르면 바로 순위와 TV 화면에 들어갑니다.</p>
-        <div class="glist" id="gradeList"></div>
+        <p class="hint" style="margin-top:6px">나이 든 회원은 맞춤법이 틀리기 쉬워요. <b>뜻이 비슷한 답만 시간 순서대로</b> 모았습니다. <b>[정답 인정]</b>을 누르면 바로 순위와 TV 화면에 들어갑니다.</p>
+        <div class="glist" id="gradeSim"></div>
+        <details class="gfold" id="gradeOkFold">
+          <summary>✅ 정답자 <b id="gradeOkN">0</b>명</summary>
+          <div class="glist" id="gradeOk"></div>
+        </details>
+        <details class="gfold" id="gradeOtherFold">
+          <summary>🗑 그 외 오답 <b id="gradeOtherN">0</b>명 <span style="font-weight:700">(완전히 다른 답 · 필요하면 펼쳐서 인정)</span></summary>
+          <div class="glist" id="gradeOther"></div>
+        </details>
       </div>
 
       <div class="panel acard">
@@ -703,6 +753,7 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
         <div style="height:10px"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn sm" id="copyTv" type="button">TV 주소 복사</button>
+          <button class="btn sm" id="qrBtn" type="button">📱 접속 QR 보기</button>
           <button class="btn sm" id="lockBtn" type="button">운영진 화면 잠그기</button>
         </div>
       </div>
@@ -756,6 +807,7 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
     <div class="tv-rule"></div>
     <div class="tv-q" id="tvQuestion">곧 시작합니다</div>
     <div class="tv-main" id="tvMain"></div>
+    <div class="tv-qr-mini" id="tvQrMini" hidden><img id="tvQrMiniImg" alt="참석자 접속 QR"><div class="cap">참석자 입장</div></div>
     <footer class="tv-foot">
       <div>JANGSUWON BADMINTON CLUB</div>
       <div>2026 YEAR-END PARTY · QUIZ SHOW</div>
@@ -764,6 +816,20 @@ body.boom .tv-shine{animation:boom 1.6s ease-out}
 </section>
 
 </main>
+
+<div class="qrmodal" id="qrModal" hidden>
+  <div class="qrcard">
+    <div class="row-between"><h3>📱 접속 QR 코드</h3><button class="tool" id="qrClose" type="button" title="닫기">✕</button></div>
+    <p class="hint" style="margin:6px 0 12px">회원 폰 카메라(또는 QR 앱)로 찍으면 바로 열립니다. 큰 화면에 띄우려면 [TV 전광판] QR을 쓰세요.</p>
+    <div class="qrgrid">
+      <div class="qritem"><div class="qrwhite"><img id="qrImgVote" alt="참석자 접속 QR"></div><div class="qi-txt"><div class="qi-h">📱 참석자 (회원)</div><div class="qi-u" id="qrUrlVote">—</div></div></div>
+      <div class="qritem"><div class="qrwhite"><img id="qrImgAdmin" alt="운영진 접속 QR"></div><div class="qi-txt"><div class="qi-h">🔧 운영진</div><div class="qi-u" id="qrUrlAdmin">—</div></div></div>
+      <div class="qritem"><div class="qrwhite"><img id="qrImgTv" alt="TV 전광판 접속 QR"></div><div class="qi-txt"><div class="qi-h">📺 TV 전광판</div><div class="qi-u" id="qrUrlTv2">—</div></div></div>
+    </div>
+    <p class="hint" id="qrWarn" hidden style="color:#ffd9d4">지금 주소에서는 QR 이미지를 쓰지 못해 주소만 보여 줍니다.</p>
+    <button class="btn big" id="qrClose2" type="button" style="margin-top:12px">닫기</button>
+  </div>
+</div>
 
 <div class="dbnote" id="dbNote" hidden>
   <span class="ico">⚠️</span>
@@ -781,6 +847,26 @@ var MEMBERS = [{"name":"강대광","title":"정회원"},{"name":"강수현","tit
 var MODES = ['vote','admin','tv'];
 var $ = function(s,r){ return (r||document).querySelector(s); };
 var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+/* ---------- 접속 QR (외부 서비스 없이 앱 안에 넣은 이미지) ----------
+   주소가 정식 주소와 같을 때만 QR을 보여 주고, 다른 주소에서는 주소 글자만 보여 줍니다
+   (엉뚱한 곳으로 가는 QR을 띄우지 않기 위해서). */
+var QRBASE = 'https://billkwon9-maker.github.io/jangsuwon-yearend-quiz/';
+var QRIMG = {
+  vote:  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAATgAAAE4CAIAAABAHXg9AAAFY0lEQVR42u3dwa7aQAyG0U7F+78yXbTLskhr57fDOesryAU+TSRrJuf9fv8AZvvpIwChAkIFoQJCBYQKQgWECggVhAoIFYQKCBUQKggVECogVBAqIFRAqCBUQKggVGCKV9ULnXNW/MPd5xhf/Rw+XU/V66Sus+rv/d6sqODWFxAqCBUQKiBUECoQ8Op+g9TzV6vmbN3zzKuvc/V6UnPL1HVu/71ZUcGtLyBUECogVECoIFRghFfqjavmTqm5WWpf67e9r9+bFRXc+gJCBaECQgWECkIFAl4+glrd87qrc87UebypeawVFRAqIFQQKiBUEKqPAIQKFDBH/UfTnoNaNV+9+r7d14kVFYQKCBWECggVECoIFQiIzVGnzc26nyPavZ+z+3mnVa+fmq9un9NaUUGogFBBqIBQAaGCUIFbtc9Ru597mVI1J0xdzyfb95E+9fdmRQWhAkIFoQJCBYQKQgVudZynWvyBNu/zTF3PtNexogJCBYQKQgWECggVhAo0Kpujdp+LO+35otP+39T32P05dH+PVlRAqCBUQKiAUEGogFCBv4g9H7X7HNqq903NS6/+v1Xn2abOJa76/Ux736r5rRUV3PoCQgWhAkIFhApCBW5VNkfdsq/1qbbvK+427Xm2VlRw6wsIFRAqCBUQKggVGK1sjpp6fmbVfGza/LB732PV59ytez685RxgKyq49QWECkIFhAoIFYQK3Op0z4um7S+1r/Kez3/aPs9pz8W1ooJbX0CogFBBqIBQQajAaKd7v1+3p54TO+05qNv35abO9fV8VHDrCwgVECoIFRAqIFRY6aSeq7l9n2r39aSus3te+tTzge1HBYQKQgWECkIFhAoIFR5l/bm+33b93fPq1Bx4y/m65qiAUEGogFBBqIBQAaHCV3htudDUeblV87Fpc+PUvtBp75s6F9qKCm59AaECQgWhAkIFoQKjjZujVs27tu9Trbqe7s+ne79rav/ttPmqFRXc+gJCBaECQgWECkIFbhU713eLbzu/d8t8ter76v7dVl2PFRXc+gJCBaECQgWECkIFbnW2z51S+0JT+06vXk/3ucfdr1P1+qn5sBUV3PoCQgWECkIFhAoIFVY6086/Te3nTP2/09532vf1ybRzd7u/dysquPUFhApCBYQKCBWECtxq3PNRq+ZOqfNvu9+3ypZzg6fNb62ogFBBqIBQQaiAUAGhwlcom6Om5n4p0+Z4qflt6vpT31fq92lFBbe+gFBBqIBQAaGCUIFblc1RU/sqr17PJ1Xzxu3n66aus/v7rbp+KyogVBAqIFQQKiBUQKjwFU5qHlX1PMxp+1RT/++W84SnmTYvtaKCW19AqCBUQKiAUEGowAhnyxyp/YMYtk/yqZ9D1Ty5+//q3pdrRQW3voBQAaGCUAGhglCB0c6W50NWSc05U+f0dl9P1ee/fZ9t9+/KigpufQGhglABoQJCBaECt3p1v8G0ueXVv6/al1j1vlvmjd3fe9XrV32/9qMCQgWhAkIFoQJCBYQKj3Lsb6z9v6o+t+7Poft1Uq9fZdr5zFZUcOsLCBWECggVECoIFbjVy0fw25Y5cNXrp14nNd/unodbUQGhglABoYJQAaECQoVHMUf9o3vemJqLpuaH3e+b2g+cmtNaUcGtLyBUECogVECoIFTgVrE56pZ9gN3/b+o82+79t9PmyVue12pFBbe+gFBBqIBQAaGCUIERzrTnfHZLzQmn7Z8s+wE99Pmr084HtqKCW19AqCBUQKiAUEGowK3Ot+0LBSsqIFQQKiBUQKggVECogFBBqIBQAaGCUAGhglABoQJCBaECQgWECkIFhApCBYQK/IdfiWQdfpuXRpoAAAAASUVORK5CYII=',
+  admin: 'data:image/png;base64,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',
+  tv:    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVgAAAFYCAIAAACZDnMXAAAGu0lEQVR42u3dwY6bQBBF0RDx/788WQybSEEWVr1UleecdYRtIFeMuuk+vr6+fgE/22+nABACQAgAIQCEABACQAgAIQCEABACQAgAIQCEABACQAgAIQCEABACQAgAIQCEABACQAiAfzurDnQcx4offLePw933T//7qu+fvi5Vn7vlfG6/nz0RAEIACAEgBIAQAEIACAHwpjP9AVXjnE89HQeuGk+u+tyu31t1/PR9smU+Rdf97IkAEAJACAAhAIQAEAJACIA3nV0fvH1cd5qn8yC65gU8XXcg/X3cz54IACEAhAAQAkAIACEAhAD4y+kUfNuy70DXvgDT3sNP77PgiQAQAkAIACEAhAAQAkAIgB/KPIIX0vsOVB0/fZyueQfT9l/wRAAIASAEgBAAQgAIASAEwIdrm0ew5T3wqvHzrnUKqn5v1b4J6XkKVcf/1PvZEwEgBIAQAEIACAEgBIAQAC/E5xFsfz+8aly6aj2Cqn0N0sdP7xPRtU/Bp6534IkAEAJACAAhAIQAEAJACIBL2TyCT91nvmr8fNr4/9Pfu13V+fREAAgBIASAEABCAAgBIATAhzu61sNPHz/9PnzV969StW/CtN+b3g+iy7Tr5YkAEAJACAAhAIQAEAJACIDLuPUIut7nT3/PrvP29HOnzb9I/94t5zl9Pj0RAEIACAEgBIAQAEIACAFwOdMfkB533TJOmz4/6X9ftT9C1Xnu+p7p+6TrPvREAAgBIASAEABCAAgBIATA5djynva0f5/2qftNVB0n/bnp62U9AsCfBoAQAEIACAEgBIAQAEPF9zWYtv78lvkCW9btTx8nfd23SP8uTwSAEABCAAgBIASAEABCAFzK5hF0jT+n33vvOj9P5xdM23egax7Blt+bXmfBEwEgBIAQAEIACAEgBIAQAG86usbPt+87cGf7uvpd5zn9uV3XJf09PREAQgAIASAEgBAAQgAIAVDsmLbe+/Zx9a5/P+16TZuf0nV/brm+nggAIQCEABACQAgAIQCEALgc28elt+yDsH2/hu3Hr7ouT69X17wYTwSAEABCAAgBIASAEABCALzprDpQepy86jhd4/lp5jXUfv+u89l1/3giAIQAEAJACAAhAIQAEALgUjaPID0u2rUvwLR5B137KUy7LlX3T9Xvqvp/YV8DwJ8GgBAAQgAIASAEgBAAzY6udenT4/xbjtP1/nmX9HyHLfNKutbv8EQACAEgBIAQAEIACAEgBMALx5Z15qu+z7T1+as+d8t+DdPWHaiy5b7yRAAIASAEgBAAQgAIASAEwAtH17jl7Rcatm7/nS3j+dPWg5i2XsO0fS48EQBCAAgBIASAEABCAAgB0OysOlDX+9Vd49VbxsPT12XavhjTzs+WdRw8EQBCAAgBIASAEABCAAgBcDnTH9A13pseJ7/7Pun3/LuuS9X5qbJlH4GueSueCAAhAIQAEAJACAAhAIQAeNOxZb/6rnHjrnkQXe/Jbzl++n6ruj+tRwD40wAQAkAIACEAhAAQAmCZtn0Nutaxr5J+z7zq/Ke/f9Xxp63XsGW9A08EgBAAQgAIASAEgBAAQgAUK5tH8HS8dMs4c9d8hPTx0/M4utYFqDrP6Xkr0+YdeCIAhAAQAkAIACEAhAAQAuByTHtfuut9+KrjP/1dXev8p/cvqJK+jlWfax4B4E8DQAgAIQCEABACQAiADxHf1+BOev2Crvfht6zb3/W56X0ruvaJSJ+39LwDTwSAEABCAAgBIASAEABCAFyOLfu3x09E0zr203Ttg9B1nPS6DFv+f3kiAIQAEAJACAAhAIQAEALg0rYeQZf0Oghd48bpeQ1d7/937WuwfV6AJwJACAAhAIQAEAJACAAhAN50pj+ga9y16z329L4GVZ+b/v7bx9vT6xSk70NPBIAQAEIACAEgBIAQAEIAvOns+uCq98m71qV/+v23rNdQdX7Sx5l2H047z54IACEAhAAQAkAIACEAhAB40+kUfJu2f0HVe+xbjv/0OOn9Karun/T9YD0CwJ8GgBAAQgAIASAEgBAAxcwjeKFr/Pzp8ae9z/903H7a70rfD9P2ifBEAAgBIASAEABCAAgBIATApW0ewbTx4Ttb9l/omr+w5brcnf8t+2KYRwD40wAQAkAIACEAhAAQAuA/ic8jmDb+/PR7Vr1/XjXO3DUu/fT46etedR7sa+CJABACQAgAIQCEABACQAiAvxxb1gUAPBEAQgAIASAEgBAAQgAIASAEgBAAQgAIASAEgBAAQgAIASAEgBAAQgAIASAEgBAAQgAIAfDf/QFgPMjVUKzZxQAAAABJRU5ErkJggg=='
+};
+function pageBase(){
+  var u = location.origin + location.pathname;
+  u = u.replace(/index\.html$/i, '');
+  if(u.charAt(u.length-1) !== '/') u = u + '/';
+  return u;
+}
+function qrMatch(){ return pageBase() === QRBASE; }
+function qrUrl(kind){
+  return pageBase() + (kind === 'vote' ? '' : ('?mode=' + kind));
+}
 
 /* ---------- 저장(이 기기 전용) ---------- */
 /* localStorage 에는 이 기기 키(voter_key)·내 이름/급수만 저장합니다.
@@ -1239,7 +1325,12 @@ function paintVote(){
   if(!UI.name) step='enter';
   else if(!A || A.status==='draft') step='wait';
   else if(isQuiz){
-    if(A.status==='open') step = MYANS[String(A.id)] ? 'quizdone' : 'quiz';
+    if(A.status==='open'){
+      var myQ = MYANS[String(A.id)];
+      var isShort = ((A.choices||[]).length === 0);
+      /* 주관식은 틀린 동안 몇 번이든 다시 낼 수 있다 → 입력 화면에 그대로 둔다 */
+      step = (myQ && (myQ.correct || !isShort)) ? 'quizdone' : 'quiz';
+    }
     else step='wait';
   }
   else if(A.status==='open') step = (MYVOTES[String(A.id)] && UI.step!=='pick') ? 'done' : 'pick';
@@ -1267,10 +1358,12 @@ function paintQuiz(A){
   var v=$('#quizVoters'); if(v) v.textContent=A.voters;
   var c=$('#quizCorrect'); if(c) c.textContent=A.correct;
   var choices=A.choices||[];
+  var isShort = choices.length===0;
   var sig=[A.id,JSON.stringify(choices)].join('|');
   if(sig!==QUIZ_SIG){
     QUIZ_SIG=sig;
     UI.quizPick='';
+    UI.quizNotice='';
     var box=$('#quizChoices');
     if(box){
       box.className = 'choices' + (choices.length>4 ? ' grid2' : '');
@@ -1289,8 +1382,24 @@ function paintQuiz(A){
         box.appendChild(b);
       });
     }
-    var short=$('#quizShort'); if(short) short.hidden = choices.length>0;
-    var qi=$('#quizInput'); if(qi && choices.length===0) qi.value='';
+    var short=$('#quizShort'); if(short) short.hidden = !isShort;
+    var qi=$('#quizInput'); if(qi && isShort) qi.value='';
+  }
+  var h=$('#quizHint');
+  if(h) h.textContent = isShort
+    ? '틀려도 여러 번 다시 낼 수 있어요 · 맞힌 순간의 시간으로 순위가 정해져요'
+    : '객관식은 한 번만 낼 수 있어요 · 서버에 도착한 순서로 순위가 정해져요';
+  var nt=$('#quizNotice');
+  if(nt){
+    var msg = UI.quizNotice || '';
+    if(!msg && isShort){
+      var prev = MYANS[String(A.id)];
+      if(prev && prev.correct===false){
+        msg = '틀렸습니다. 다시 입력해 보세요!' + ((prev.tries>1) ? ' · '+prev.tries+'번 도전' : '');
+      }
+    }
+    nt.hidden = !msg;
+    nt.textContent = msg;
   }
   syncQuizBtn();
 }
@@ -1303,8 +1412,9 @@ function syncQuizBtn(){
 function submitQuiz(){
   var A=activeQ(); if(!A) return;
   var choices=A.choices||[];
-  var answer = choices.length ? UI.quizPick : (($('#quizInput')||{}).value||'').trim();
-  if(!answer){ toast('정답을 골라 주세요'); return; }
+  var isShort = choices.length===0;
+  var answer = isShort ? (($('#quizInput')||{}).value||'').trim() : UI.quizPick;
+  if(!answer){ toast(isShort ? '정답을 입력해 주세요' : '정답을 골라 주세요'); return; }
   var btn=$('#quizSubmit'); if(btn) btn.disabled=true;
   rpc('yearend_answer',{
     p_question_id:A.id, p_name:UI.name, p_grade:UI.grade,
@@ -1312,18 +1422,30 @@ function submitQuiz(){
   }).then(function(j){
     if(j && j.ok){
       markOk();
-      MYANS[String(A.id)] = {answer:answer, correct:!!j.correct, rank:j.rank||0, ms:j.ms||0};
+      var tries = j.tries || 1;
+      MYANS[String(A.id)] = {answer:answer, correct:!!j.correct, rank:j.rank||0, ms:j.ms||0, tries:tries};
+      if(j.correct){
+        UI.quizNotice='';
+        fanfare();
+      } else if(isShort){
+        /* 주관식 오답 → 계속 도전: 입력창을 비우고 안내만 띄운다 */
+        UI.quizNotice = '틀렸습니다. 다시 입력해 보세요!' + (tries>1 ? ' · '+tries+'번 도전' : '');
+        var qi=$('#quizInput'); if(qi){ qi.value=''; }
+        tone(300,0.2,'sine',0.07);
+      } else {
+        tone(300,0.2,'sine',0.07);
+      }
       ST=j; paintAll();
-      if(j.correct){ fanfare(); } else { tone(300,0.2,'sine',0.07); }
-      if(j.repeat) toast('이미 답을 냈어요');
+      if(j.repeat && !isShort) toast(j.message || '이미 답을 냈어요');
+      if(j.repeat && isShort && j.correct && j.rank) toast('이미 정답 처리되었어요');
     }else{
       toast((j && j.message) || '답을 보내지 못했어요');
-      if(btn) btn.disabled=false;
+      if(btn) syncQuizBtn();
     }
   }).catch(function(e){
     handleErr(e);
     toast('연결이 잠시 끊겼어요. 다시 눌러 주세요');
-    if(btn) btn.disabled=false;
+    syncQuizBtn();
   });
 }
 function fmtSec(ms){ return (Math.max(0,ms)/1000).toFixed(1)+'초'; }
@@ -1725,7 +1847,131 @@ function paintTally(){
   });
 }
 
-/* 주관식 채점: 낸 답 전부를 보여 주고 [정답 인정]/[정답 취소] */
+/* ---------- 주관식 "비슷한 오답" 판별 ----------
+   한글을 초성·중성·종성 낱자로 풀어서 비교합니다.
+   (장수언↔장수원, 셔틀곡↔셔틀콕, 바운엣↔바우넷 처럼 받침·모음 하나 틀린 답을 잡아냅니다.) */
+var JAMO_L='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+var JAMO_V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+var JAMO_T=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function jamoOf(text){
+  var s=String(text==null?'':text), out='', i, c, n;
+  try{ s=s.normalize('NFKC'); }catch(e){}
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    if(c>=0xAC00 && c<=0xD7A3){
+      n=c-0xAC00;
+      out += JAMO_L.charAt(Math.floor(n/588)) + JAMO_V.charAt(Math.floor((n%588)/28)) + JAMO_T[n%28];
+    }else if(c>=0x3131 && c<=0x318E){
+      out += s.charAt(i);
+    }else if(c>=0x1100 && c<=0x1112){
+      out += JAMO_L.charAt(c-0x1100);
+    }else if(c>=0x1161 && c<=0x1175){
+      out += JAMO_V.charAt(c-0x1161);
+    }else if(c>=0x11A8 && c<=0x11C2){
+      out += JAMO_T[c-0x11A7] || '';
+    }else if(c>=0x30 && c<=0x39){
+      out += s.charAt(i);
+    }else if((c>=0x41 && c<=0x5A) || (c>=0x61 && c<=0x7A)){
+      out += s.charAt(i).toLowerCase();
+    }
+    /* 공백·문장부호·기호는 버린다 */
+  }
+  return out;
+}
+function editDist(a,b){
+  var m=a.length, n=b.length, i, j, prev=[], cur=[], tmp, ca, cost;
+  if(!m) return n;
+  if(!n) return m;
+  for(j=0;j<=n;j++) prev[j]=j;
+  for(i=1;i<=m;i++){
+    cur[0]=i; ca=a.charCodeAt(i-1);
+    for(j=1;j<=n;j++){
+      cost = (ca===b.charCodeAt(j-1)) ? 0 : 1;
+      cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+    }
+    tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[n];
+}
+function jamoSim(a,b){
+  var x=jamoOf(a), y=jamoOf(b);
+  if(!x || !y) return 0;
+  return 1 - editDist(x,y)/Math.max(x.length,y.length);
+}
+function syllablesOf(s){
+  var out=[], str=String(s==null?'':s), i, c;
+  for(i=0;i<str.length;i++){ c=str.charCodeAt(i); if(c>=0xAC00 && c<=0xD7A3) out.push(str.charAt(i)); }
+  return out;
+}
+function digitsOf(s){ var m=String(s==null?'':s).match(/[0-9]+/g); return m ? m.join('') : ''; }
+function isSimilarAnswer(given, answers){
+  var gv=String(given==null?'':given).trim();
+  if(!gv) return false;
+  var gj=jamoOf(gv);
+  if(!gj) return false;
+  var parts=(answers||[]).slice(0);
+  for(var i=0;i<parts.length;i++){
+    var part=String(parts[i]==null?'':parts[i]).trim();
+    if(!part) continue;
+    var pj=jamoOf(part);
+    if(!pj) continue;
+    /* (b) 한쪽이 다른 쪽을 품고 있는 경우: '정답은 셔틀콕입니다', '셔틀콕!', '김영수회장' */
+    if(pj.length>=2 && gj.indexOf(pj)>=0) return true;
+    if(gj.length>=2 && pj.indexOf(gj)>=0 && gj.length >= Math.ceil(pj.length*0.5)) return true;
+    /* (a) 자모 단위 편집 거리 */
+    if(jamoSim(gv, part) >= 0.55) return true;
+    /* (c) 음절 겹침 / 숫자가 같은 경우 */
+    var gs=syllablesOf(gv), as=syllablesOf(part);
+    if(gs.length>=2 && as.length>=2){
+      var bag={}, hit=0;
+      as.forEach(function(ch){ bag[ch]=(bag[ch]||0)+1; });
+      gs.forEach(function(ch){ if(bag[ch]>0){ bag[ch]--; hit++; } });
+      if(hit>=2 && hit/Math.max(gs.length,as.length) >= 0.5) return true;
+    }
+    var gd=digitsOf(gv), ad=digitsOf(part);
+    if(gd && ad && gd===ad){
+      var rg=gv.replace(/[0-9]/g,''), ra=part.replace(/[0-9]/g,'');
+      if(!ra || !rg || jamoSim(rg,ra) >= 0.3) return true;
+    }
+  }
+  return false;
+}
+
+/* 주관식 채점: 비슷한 오답만 시간 순서대로, 정답자·그 외 오답은 접어서 */
+function gradeRow(r, label, cls){
+  var row=document.createElement('div');
+  row.className='grow'+(r.correct?' ok':'');
+  var nm=document.createElement('span'); nm.className='gn';
+  nm.textContent=(r.rank ? r.rank+'. ' : '')+r.name+(r.grade ? ' · '+r.grade : '');
+  var tm=document.createElement('span'); tm.className='tm'; tm.textContent=fmtSec(r.ms||0);
+  nm.appendChild(tm);
+  if(r.tries>1){
+    var tr=document.createElement('span'); tr.className='tm'; tr.textContent='· '+r.tries+'번 도전';
+    nm.appendChild(tr);
+  }
+  var ga=document.createElement('span'); ga.className='ga'; ga.textContent='“'+r.answer+'”';
+  var btn=document.createElement('button'); btn.type='button';
+  btn.className='btn sm'+(cls ? ' '+cls : '');
+  btn.textContent=label;
+  btn.addEventListener('click',function(){
+    btn.disabled=true;
+    admin('admin/mark_answer', {answer_id:r.id, correct:!r.correct},
+          r.correct ? '정답을 취소했어요' : '정답으로 인정했어요');
+  });
+  row.appendChild(nm); row.appendChild(ga); row.appendChild(btn);
+  return row;
+}
+function fillGradeList(el, rows, emptyText){
+  if(!el) return;
+  el.innerHTML='';
+  if(!rows.length){
+    var d=document.createElement('div'); d.className='gnote'; d.textContent=emptyText;
+    el.appendChild(d); return;
+  }
+  rows.forEach(function(r){
+    el.appendChild(gradeRow(r, r.correct ? '정답 취소' : '정답 인정', r.correct ? '' : 'gold'));
+  });
+}
 function paintGrade(){
   var panel=$('#gradePanel'); if(!panel) return;
   var A=activeQ();
@@ -1734,41 +1980,34 @@ function paintGrade(){
   if(!on){ GRADE_SIG=''; return; }
 
   var list = A.answers || [];
-  var okN = 0;
-  list.forEach(function(r){ if(r.correct) okN++; });
-  var badge=$('#gradeBadge');
-  if(badge) badge.textContent = okN + ' / ' + list.length + ' 정답';
+  var parts = answerParts(A.answer);
+  var sim=[], ok=[], other=[];
+  list.forEach(function(r){
+    if(r.correct) ok.push(r);
+    else if(isSimilarAnswer(r.answer, parts)) sim.push(r);
+    else other.push(r);
+  });
+  var byTime=function(x,y){ return ((x.ms||0)-(y.ms||0)) || ((x.id||0)-(y.id||0)); };
+  sim.sort(byTime); other.sort(byTime);
+  ok.sort(function(x,y){ return ((x.rank||0)-(y.rank||0)) || byTime(x,y); });
 
-  var sig = A.id + '|' + list.map(function(r){ return r.id+':'+(r.correct?1:0)+':'+r.rank; }).join(',');
+  var badge=$('#gradeBadge');
+  if(badge) badge.textContent = '정답 '+ok.length+' · 유사 '+sim.length+' · 그 외 '+other.length;
+
+  var sig = A.id+'|'+A.answer+'|'+list.map(function(r){
+    return r.id+':'+(r.correct?1:0)+':'+r.rank+':'+r.tries+':'+r.answer;
+  }).join(',');
   if(sig===GRADE_SIG) return;
   GRADE_SIG=sig;
 
-  var box=$('#gradeList'); if(!box) return;
-  box.innerHTML='';
-  if(!list.length){
-    var e=document.createElement('div'); e.className='empty-line';
-    e.textContent='아직 낸 답이 없어요. 문제를 [시작]하면 답이 들어오는 대로 여기에 쌓입니다.';
-    box.appendChild(e); return;
-  }
-  list.forEach(function(r){
-    var row=document.createElement('div');
-    row.className='grow' + (r.correct ? ' ok' : '');
-    var nm=document.createElement('span'); nm.className='gn';
-    nm.textContent=(r.rank ? r.rank+'. ' : '')+r.name+(r.grade ? ' · '+r.grade : '');
-    var ga=document.createElement('span'); ga.className='ga'; ga.textContent='“'+r.answer+'”';
-    var st=document.createElement('span'); st.className='gb2'+(r.correct?' ok':'');
-    st.textContent = r.correct ? ('정답'+(r.rank?' '+r.rank+'등':'')) : '오답';
-    var btn=document.createElement('button'); btn.type='button';
-    btn.className='btn sm'+(r.correct?'':' gold');
-    btn.textContent = r.correct ? '정답 취소' : '정답 인정';
-    btn.addEventListener('click',function(){
-      btn.disabled=true;
-      admin('admin/mark_answer', {answer_id:r.id, correct:!r.correct},
-            r.correct ? '정답을 취소했어요' : '정답으로 인정했어요');
-    });
-    row.appendChild(nm); row.appendChild(ga); row.appendChild(st); row.appendChild(btn);
-    box.appendChild(row);
-  });
+  fillGradeList($('#gradeSim'), sim,
+    list.length
+      ? '지금은 비슷한 오답이 없어요. (완전히 다른 답은 아래 [그 외 오답]에 접어 두었습니다)'
+      : '아직 낸 답이 없어요. 문제를 [시작]하면 답이 들어오는 대로 여기에 쌓입니다.');
+  var okN=$('#gradeOkN'); if(okN) okN.textContent=ok.length;
+  var otherN=$('#gradeOtherN'); if(otherN) otherN.textContent=other.length;
+  fillGradeList($('#gradeOk'), ok, '아직 정답자가 없어요.');
+  fillGradeList($('#gradeOther'), other, '완전히 다른 답이 없어요.');
 }
 
 function paintAllConfirm(){
@@ -1785,12 +2024,29 @@ function paintAllConfirm(){
 }
 
 /* ---------- TV ---------- */
+function tvIdleQrBox(){
+  if(!qrMatch()) return null;
+  var box=document.createElement('div'); box.className='tvqr qrbox';
+  var white=document.createElement('div'); white.className='qrwhite';
+  var img=document.createElement('img'); img.src=QRIMG.vote; img.alt='참석자 접속 QR';
+  white.appendChild(img);
+  var cap=document.createElement('div'); cap.className='qrcap'; cap.textContent='📱 폰으로 QR을 찍으면 바로 참여';
+  box.appendChild(white); box.appendChild(cap);
+  return box;
+}
 function tvIdle(){
   var d=document.createElement('div'); d.className='tv-idle';
+  var cols=document.createElement('div'); cols.className='tvidle-cols';
+  var left=document.createElement('div');
+  left.style.cssText='display:flex;flex-direction:column;align-items:center;gap:calc(var(--k)*1.2);text-align:center';
   var em=document.createElement('div'); em.className='em'; em.textContent='🏆';
   var tx=document.createElement('div'); tx.className='tx'; tx.textContent='잠시 후 퀴즈가 시작됩니다';
-  var no=document.createElement('div'); no.className='tv-note'; no.textContent='참석자 화면에서 이름을 골라 투표해 주세요';
-  d.appendChild(em); d.appendChild(tx); d.appendChild(no);
+  var no=document.createElement('div'); no.className='tv-note';
+  no.textContent = qrMatch() ? '폰 카메라로 오른쪽 QR을 찍으면 바로 들어옵니다' : '참석자 화면에서 이름을 골라 투표해 주세요';
+  left.appendChild(em); left.appendChild(tx); left.appendChild(no);
+  cols.appendChild(left);
+  var qr=tvIdleQrBox(); if(qr) cols.appendChild(qr);
+  d.appendChild(cols);
   return d;
 }
 function tvLive(A){
@@ -1880,6 +2136,12 @@ function paintTV(){
   if(q) q.textContent = A ? A.title : '곧 시작합니다';
 
   var status = A ? A.status : 'none';
+  var mini=$('#tvQrMini');
+  if(mini){
+    var showMini = !!(A && A.status!=='draft' && qrMatch());
+    mini.hidden = !showMini;
+    if(showMini){ var mi=$('#tvQrMiniImg'); if(mi && !mi.getAttribute('src')) mi.src=QRIMG.vote; }
+  }
   var sig=[A?A.id:'',status,A?A.qtype:'',A?A.voters:'',A?A.picks:'',A?A.correct:'',
            JSON.stringify((A&&A.top)||[]), JSON.stringify(ST.tally||[]), (ST.recent||[]).join(',')].join('|');
   if(sig===TVSIG) return;
@@ -1985,6 +2247,24 @@ function confetti(){
   }
   setTimeout(function(){ box.innerHTML=''; }, 7200);
 }
+
+/* ---------- 접속 QR (운영진 화면) ---------- */
+function openQrModal(){
+  var m=$('#qrModal'); if(!m) return;
+  var match=qrMatch();
+  var kinds=[['vote','#qrImgVote','#qrUrlVote'],['admin','#qrImgAdmin','#qrUrlAdmin'],['tv','#qrImgTv','#qrUrlTv2']];
+  kinds.forEach(function(k){
+    var img=$(k[1]), u=$(k[2]);
+    if(u) u.textContent=qrUrl(k[0]);
+    if(img){
+      if(match){ img.src=QRIMG[k[0]]; img.hidden=false; }
+      else { img.removeAttribute('src'); img.hidden=true; }
+    }
+  });
+  var w=$('#qrWarn'); if(w) w.hidden=match;
+  m.hidden=false;
+}
+function closeQrModal(){ var m=$('#qrModal'); if(m) m.hidden=true; }
 
 /* ---------- 전체 그림 ---------- */
 function paintAll(){
@@ -2200,6 +2480,19 @@ function bind(){
       }
     }catch(e){}
     toast('주소를 길게 눌러 복사해 주세요');
+  });
+
+  /* 접속 QR 보기 · 닫기 */
+  ['#qrBtn','#qrBtnTop'].forEach(function(sel){
+    var b=$(sel); if(b) b.addEventListener('click',openQrModal);
+  });
+  ['#qrClose','#qrClose2'].forEach(function(sel){
+    var b=$(sel); if(b) b.addEventListener('click',closeQrModal);
+  });
+  var qmBox=$('#qrModal');
+  if(qmBox) qmBox.addEventListener('click',function(e){ if(e.target===qmBox) closeQrModal(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){ var box=$('#qrModal'); if(box && !box.hidden) closeQrModal(); }
   });
 
   /* 배너의 [다시 연결] */

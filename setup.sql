@@ -26,9 +26,13 @@
 --  · 번호를 바꾸지 않고 실행하면, 옛 기본값(1212)이거나 빈 값일 때 안내 오류가 나고 아무것도 바뀌지 않습니다.
 --    (그때 번호를 넣고 다시 실행하면 됩니다. 이미 번호가 정해져 있으면 그대로 두고 지나갑니다.)
 --
---  주관식 채점
+--  주관식 채점 · 재도전
 --  · 정답란에 쉼표로 여러 표현을 넣을 수 있습니다: 셔틀콕, 셔틀 콕, 셔틀곡
 --  · 공백·문장부호·기호·대소문자는 무시하고 비교합니다(yearend_norm).
+--  · 객관식(보기가 있는 문제)은 한 사람 한 번만 낼 수 있습니다.
+--  · 주관식(보기 없이 정답만 있는 문제)은 틀린 동안 몇 번이든 다시 낼 수 있습니다.
+--    다시 내면 그 답과 시각으로 기존 줄을 갱신하고, 맞힌 순간의 시간으로 순위를 매깁니다.
+--    이미 정답(자동 정답 또는 [정답 인정])이 된 사람은 더 낼 수 없습니다.
 --  · 그래도 틀린 답은 운영진 화면에서 [정답 인정]으로 바로 고칠 수 있습니다(yearend_admin 의 mark_answer).
 -- ============================================================================
 
@@ -94,9 +98,13 @@ create table if not exists public.yearend_quiz_answers (
   correct     boolean not null default false,
   rank        integer not null default 0,
   ms          integer not null default 0,
+  tries       integer not null default 1,
   created_at  timestamptz not null default now(),
   unique (question_id, name)
 );
+
+-- 주관식 재도전 횟수(몇 번째 시도인지) — 이미 만들어진 DB에도 안전하게 더한다.
+alter table public.yearend_quiz_answers add column if not exists tries integer not null default 1;
 
 create table if not exists public.yearend_manual (
   question_id bigint not null references public.yearend_questions(id) on delete cascade,
@@ -413,11 +421,12 @@ begin
                      'answer',  z.answer,
                      'correct', z.correct,
                      'rank',    z.rank,
-                     'ms',      z.ms
+                     'ms',      z.ms,
+                     'tries',   z.tries
                    ) order by z.created_at, z.id
                  ), '[]'::jsonb)
           into v_answers
-          from (select a.id, a.name, a.grade, a.answer, a.correct, a.rank, a.ms, a.created_at
+          from (select a.id, a.name, a.grade, a.answer, a.correct, a.rank, a.ms, a.tries, a.created_at
                   from public.yearend_quiz_answers a
                  where a.question_id = v_q.id
                  order by a.created_at, a.id
@@ -529,10 +538,11 @@ begin
   select coalesce(
            jsonb_object_agg(
              z.question_id::text,
-             jsonb_build_object('answer', z.answer, 'correct', z.correct, 'rank', z.rank, 'ms', z.ms)
+             jsonb_build_object('answer', z.answer, 'correct', z.correct, 'rank', z.rank,
+                                'ms', z.ms, 'tries', z.tries)
            ), '{}'::jsonb)
     into v_answers
-    from (select distinct on (a.question_id) a.question_id, a.answer, a.correct, a.rank, a.ms
+    from (select distinct on (a.question_id) a.question_id, a.answer, a.correct, a.rank, a.ms, a.tries
             from public.yearend_quiz_answers a
            where a.voter_key = v_key
            order by a.question_id, a.created_at desc, a.id desc) z;
@@ -702,6 +712,9 @@ $fn$;
 
 -- ---------------------------------------------------------------------------
 -- 8. 스피드 퀴즈 정답 (서버 도착 순서로 1·2·3등)
+--    · 객관식(보기가 있는 문제)은 한 사람 한 번만 낼 수 있다.
+--    · 주관식(보기가 없는 문제)은 틀린 동안 몇 번이든 다시 낼 수 있고,
+--      맞힌 순간의 시간(ms)으로 순위가 정해진다. 이미 정답인 사람은 더 낼 수 없다.
 -- ---------------------------------------------------------------------------
 create or replace function public.yearend_answer(
   p_question_id bigint,
@@ -722,11 +735,14 @@ declare
   v_ans     text := left(btrim(coalesce(p_answer, '')), 60);
   v_q       record;
   v_prev    record;
+  v_choices jsonb := '[]'::jsonb;
+  v_multi   boolean := false;
   v_correct boolean := false;
   v_rank    integer := 0;
   v_ms      integer := 0;
   v_id      bigint;
   v_at      timestamptz;
+  v_tries   integer := 1;
 begin
   if v_name = '' then
     return public.yearend_err('no_name', '이름을 먼저 골라 주세요.');
@@ -746,31 +762,89 @@ begin
     return public.yearend_err('closed', '지금은 답을 낼 수 없어요.');
   end if;
 
-  select * into v_prev
-    from public.yearend_quiz_answers
-   where question_id = p_question_id and name = v_name;
-  if found then
-    return public.yearend_state(null) || jsonb_build_object(
-      'correct', v_prev.correct,
-      'rank',    v_prev.rank,
-      'ms',      v_prev.ms,
-      'repeat',  true,
-      'message', '이미 답을 냈어요.'
-    );
-  end if;
+  v_choices := case when jsonb_typeof(v_q.choices) = 'array' then v_q.choices else '[]'::jsonb end;
+  v_multi   := jsonb_array_length(v_choices) > 0;
 
-  v_correct := public.yearend_answer_ok(v_ans, v_q.answer);
-
+  -- 경과 시간(문제를 연 뒤 지난 ms) -----------------------------------------
   if v_q.opened_at is not null then
     v_ms := greatest(0, round(extract(epoch from (now() - v_q.opened_at)) * 1000)::int);
   else
     v_ms := 0;
   end if;
 
+  select * into v_prev
+    from public.yearend_quiz_answers
+   where question_id = p_question_id and name = v_name;
+
+  if found then
+    -- 객관식은 오직 한 번 ------------------------------------------------------
+    if v_multi then
+      return public.yearend_state(null) || jsonb_build_object(
+        'correct', v_prev.correct,
+        'rank',    v_prev.rank,
+        'ms',      v_prev.ms,
+        'tries',   v_prev.tries,
+        'repeat',  true,
+        'retry',   false,
+        'message', '객관식은 한 번만 낼 수 있어요.'
+      );
+    end if;
+
+    -- 주관식: 이미 정답이면 더 낼 수 없다 --------------------------------------
+    if v_prev.correct then
+      return public.yearend_state(null) || jsonb_build_object(
+        'correct', true,
+        'rank',    v_prev.rank,
+        'ms',      v_prev.ms,
+        'tries',   v_prev.tries,
+        'repeat',  true,
+        'retry',   false,
+        'message', '이미 정답 처리되었습니다.'
+      );
+    end if;
+
+    -- 주관식 오답 → 다시 도전: 기존 줄을 새 답 · 새 시각으로 갱신한다 ----------
+    v_correct := public.yearend_answer_ok(v_ans, v_q.answer);
+
+    update public.yearend_quiz_answers a
+       set answer     = v_ans,
+           correct    = v_correct,
+           rank       = 0,
+           ms         = v_ms,
+           created_at = now(),
+           tries      = a.tries + 1,
+           grade      = case when v_grade <> '' then v_grade else a.grade end,
+           voter_key  = case when v_key  <> '' then v_key  else a.voter_key end
+     where a.id = v_prev.id
+    returning a.id, a.created_at, a.tries into v_id, v_at, v_tries;
+
+    if v_correct then
+      select count(*) into v_rank
+        from public.yearend_quiz_answers a
+       where a.question_id = p_question_id
+         and a.correct
+         and (a.created_at, a.id) <= (v_at, v_id);
+      update public.yearend_quiz_answers set rank = v_rank where id = v_id;
+    end if;
+
+    return public.yearend_state(null) || jsonb_build_object(
+      'correct', v_correct,
+      'rank',    v_rank,
+      'ms',      v_ms,
+      'tries',   coalesce(v_tries, 2),
+      'repeat',  true,
+      'retry',   true,
+      'message', case when v_correct then '정답!' else '아쉬워요, 다시 도전할 수 있어요.' end
+    );
+  end if;
+
+  -- 첫 제출 ------------------------------------------------------------------
+  v_correct := public.yearend_answer_ok(v_ans, v_q.answer);
+
   insert into public.yearend_quiz_answers(
-    question_id, name, grade, voter_key, answer, correct, rank, ms, created_at
+    question_id, name, grade, voter_key, answer, correct, rank, ms, tries, created_at
   ) values (
-    p_question_id, v_name, v_grade, v_key, v_ans, v_correct, 0, v_ms, now()
+    p_question_id, v_name, v_grade, v_key, v_ans, v_correct, 0, v_ms, 1, now()
   )
   returning id, created_at into v_id, v_at;
 
@@ -787,7 +861,9 @@ begin
     'correct', v_correct,
     'rank',    v_rank,
     'ms',      v_ms,
+    'tries',   1,
     'repeat',  false,
+    'retry',   false,
     'message', case when v_correct then '정답!' else '아쉬워요, 오답이에요.' end
   );
 end
