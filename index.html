@@ -295,8 +295,9 @@ select.input{padding:11px 12px;flex:1}
 .qrbox{display:flex;flex-direction:column;align-items:center;gap:9px}
 .qrcap{font-size:12px;font-weight:900;color:#0a3527;text-align:center;line-height:1.3}
 .tvidle-cols{display:grid;grid-template-columns:1fr auto;gap:calc(var(--k)*3.4);align-items:center;width:100%}
-.tvqr{width:calc(var(--k)*13.5);max-width:42vw}
-.tvqr .qrcap{font-size:max(10px,calc(var(--k)*1.05))}
+.tvqr{width:calc(var(--k)*14);max-width:44vw;flex:0 0 auto}
+.tvqr .qrwhite{padding:calc(var(--k)*.6);border-radius:calc(var(--k)*.9)}
+.tvqr .qrcap{font-size:max(10px,calc(var(--k)*1.02));color:#0a3527;margin-top:calc(var(--k)*.45);font-weight:900}
 .tv-qr-mini{position:absolute;right:calc(var(--k)*2.4);bottom:calc(var(--k)*3.7);z-index:6;width:calc(var(--k)*6.2);background:#fff;padding:calc(var(--k)*.45);border-radius:calc(var(--k)*.6);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .tv-qr-mini img{width:100%;display:block}
 .tv-qr-mini .cap{font-size:max(7px,calc(var(--k)*.6));font-weight:900;color:#0a3527;text-align:center;line-height:1.2;margin-top:2px}
@@ -2026,12 +2027,12 @@ function paintAllConfirm(){
 /* ---------- TV ---------- */
 function tvIdleQrBox(){
   if(!qrMatch()) return null;
-  var box=document.createElement('div'); box.className='tvqr qrbox';
+  var box=document.createElement('div'); box.className='tvqr';
   var white=document.createElement('div'); white.className='qrwhite';
   var img=document.createElement('img'); img.src=QRIMG.vote; img.alt='참석자 접속 QR';
-  white.appendChild(img);
-  var cap=document.createElement('div'); cap.className='qrcap'; cap.textContent='📱 폰으로 QR을 찍으면 바로 참여';
-  box.appendChild(white); box.appendChild(cap);
+  var cap=document.createElement('div'); cap.className='qrcap'; cap.textContent='📱 폰으로 찍으면 바로 참여';
+  white.appendChild(img); white.appendChild(cap);
+  box.appendChild(white);
   return box;
 }
 function tvIdle(){
