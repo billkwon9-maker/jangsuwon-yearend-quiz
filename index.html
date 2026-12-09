@@ -297,7 +297,7 @@ select.input{padding:11px 12px;flex:1}
 .tvidle-cols{display:grid;grid-template-columns:1fr auto;gap:calc(var(--k)*3.4);align-items:center;width:100%}
 .tvqr{width:calc(var(--k)*13.5);max-width:42vw}
 .tvqr .qrcap{font-size:max(10px,calc(var(--k)*1.05))}
-.tv-qr-mini{position:absolute;right:calc(var(--k)*2.6);bottom:calc(var(--k)*3.4);z-index:6;width:calc(var(--k)*6.4);background:#fff;padding:calc(var(--k)*.45);border-radius:calc(var(--k)*.6);box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.tv-qr-mini{position:absolute;right:calc(var(--k)*2.4);bottom:calc(var(--k)*3.7);z-index:6;width:calc(var(--k)*6.2);background:#fff;padding:calc(var(--k)*.45);border-radius:calc(var(--k)*.6);box-shadow:0 10px 26px rgba(0,0,0,.45)}
 .tv-qr-mini img{width:100%;display:block}
 .tv-qr-mini .cap{font-size:max(7px,calc(var(--k)*.6));font-weight:900;color:#0a3527;text-align:center;line-height:1.2;margin-top:2px}
 .tv-qr-mini[hidden]{display:none}
@@ -993,7 +993,7 @@ var ROWS={}, QSIG='', TSIG='', TVSIG='', PICK_SIG='', QUIZ_SIG='', GRADE_SIG='',
 var UI = {
   step:'enter', name:'', title:'', grade:'', custom:false, nameQ:'',
   pickQ:'', picks:[], pin:'', tallyQ:'', confirm:null, curConfirm:null, allConfirm:false, edit:null,
-  qtype:'member_vote', quizMode:'choice', ansIdx:1, quizPick:''
+  qtype:'member_vote', quizMode:'choice', ansIdx:1, quizPick:'', quizNotice:''
 };
 
 function activeQ(){ return (ST && ST.active) ? ST.active : null; }
