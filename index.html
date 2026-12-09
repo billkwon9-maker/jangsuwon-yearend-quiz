@@ -1437,7 +1437,7 @@ function submitQuiz(){
       }
       ST=j; paintAll();
       if(j.repeat && !isShort) toast(j.message || '이미 답을 냈어요');
-      if(j.repeat && isShort && j.correct && j.rank) toast('이미 정답 처리되었어요');
+      if(j.repeat && !j.retry && isShort && j.correct) toast('이미 정답 처리되었어요');
     }else{
       toast((j && j.message) || '답을 보내지 못했어요');
       if(btn) syncQuizBtn();
